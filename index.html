@@ -1,0 +1,2565 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MRX Ai - Global Investment Platform</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/fontsource-noto-sans-arabic@5.0.0/index.min.css" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e27; --bg2: #111638; --card: rgba(255,255,255,0.05);
+    --text: #ffffff; --text2: #a0aec0; --accent: #6366f1; --accent2: #8b5cf6;
+    --green: #10b981; --red: #ef4444; --border: rgba(255,255,255,0.1);
+  }
+  .light {
+    --bg: #f8fafc; --bg2: #ffffff; --card: rgba(0,0,0,0.03);
+    --text: #0f172a; --text2: #475569; --accent: #4f46e5; --accent2: #7c3aed;
+    --border: rgba(0,0,0,0.1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans Arabic', 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg); color: var(--text); transition: all 0.4s ease; overflow-x: hidden;
+  }
+  .text-sub { color: var(--text2); }
+  .border-main { border-color: var(--border); }
+  .accent { color: var(--accent); }
+  .accent-bg { background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+  .gradient-text {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6, #ec4899);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .glow { box-shadow: 0 0 40px rgba(99, 102, 241, 0.3); }
+  .candle-container {
+    background: linear-gradient(180deg, rgba(99,102,241,0.05) 0%, transparent 100%);
+    border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+  }
+  .stat-card {
+    background: var(--card); backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 16px; transition: all 0.3s ease;
+  }
+  .stat-card:hover {
+    transform: translateY(-4px); border-color: var(--accent);
+    box-shadow: 0 20px 40px rgba(99,102,241,0.2);
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white; padding: 12px 28px; border-radius: 12px; font-weight: 600;
+    transition: all 0.3s ease; border: none; cursor: pointer;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(99,102,241,0.4); }
+  .table-row:nth-child(even) { background: var(--card); }
+  .table-row:hover { background: rgba(99,102,241,0.1); }
+  .timeline-item { position: relative; padding-right: 2rem; border-right: 2px solid var(--accent); }
+  [dir="ltr"] .timeline-item { padding-right: 0; padding-left: 2rem; border-right: none; border-left: 2px solid var(--accent); }
+  .timeline-item::before {
+    content: ''; position: absolute; right: -8px; top: 0; width: 14px; height: 14px;
+    border-radius: 50%; background: var(--accent); box-shadow: 0 0 20px var(--accent);
+  }
+  [dir="ltr"] .timeline-item::before { right: auto; left: -8px; }
+  .fade-in { animation: fadeIn 0.6s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  .pulse-dot { animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+  .floating { animation: floating 3s ease-in-out infinite; }
+  @keyframes floating { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  .hero-bg {
+    background: radial-gradient(circle at 20% 50%, rgba(99,102,241,0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(139,92,246,0.15) 0%, transparent 50%);
+  }
+  .section-title { font-size: 2.5rem; font-weight: 800; margin-bottom: 1rem; }
+  @media (max-width: 768px) { .section-title { font-size: 1.8rem; } }
+  .ticker { display: flex; animation: ticker 30s linear infinite; gap: 3rem; }
+  @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+  [dir="rtl"] .ticker { animation: tickerRtl 30s linear infinite; }
+  @keyframes tickerRtl { 0% { transform: translateX(0); } 100% { transform: translateX(50%); } }
+  #map { height: 500px; width: 100%; border-radius: 16px; z-index: 1; }
+  .map-info-card {
+    background: var(--card); backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 16px; padding: 24px;
+  }
+  .leaflet-popup-content-wrapper {
+    background: var(--bg2) !important; color: var(--text) !important;
+    border-radius: 12px !important; border: 1px solid var(--border) !important;
+  }
+  .leaflet-popup-tip { background: var(--bg2) !important; }
+  .leaflet-container { background: #0a0e27; }
+  .light .leaflet-container { background: #e2e8f0; }
+  .contact-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; background: linear-gradient(135deg, var(--accent), var(--accent2));
+  }
+  .download-hero {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+    position: relative; overflow: hidden;
+  }
+  .download-hero::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at 20% 50%, rgba(255,255,255,0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255,255,255,0.1) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  .download-btn {
+    background: white; color: #6366f1; padding: 18px 48px; border-radius: 16px;
+    font-weight: 800; font-size: 1.25rem; transition: all 0.3s ease; border: none;
+    cursor: pointer; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    display: inline-flex; align-items: center; gap: 12px; position: relative; z-index: 2;
+  }
+  .download-btn:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 30px 80px rgba(0,0,0,0.4); }
+  .step-card {
+    background: rgba(255,255,255,0.15); backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.2); border-radius: 20px; padding: 24px;
+    transition: all 0.3s ease; position: relative; z-index: 2;
+  }
+  .step-card:hover { transform: translateY(-6px); background: rgba(255,255,255,0.2); }
+  .step-number {
+    width: 56px; height: 56px; border-radius: 50%; background: white; color: #6366f1;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; font-weight: 900; margin-bottom: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  }
+  .pulse-ring { animation: pulseRing 2s infinite; }
+  @keyframes pulseRing {
+    0% { box-shadow: 0 0 0 0 rgba(255,255,255,0.7); }
+    70% { box-shadow: 0 0 0 20px rgba(255,255,255,0); }
+    100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); }
+  }
+  .link-box {
+    background: rgba(0,0,0,0.3); border: 2px dashed rgba(255,255,255,0.4);
+    border-radius: 12px; padding: 16px 20px; font-family: monospace; font-size: 14px;
+    word-break: break-all; position: relative; z-index: 2;
+  }
+  .license-section-hero {
+    background: linear-gradient(135deg, #0a0e27 0%, #1a1f4e 50%, #0a0e27 100%);
+    position: relative; overflow: hidden;
+  }
+  .license-advanced-card {
+    background: linear-gradient(135deg, rgba(99,102,241,0.08) 0%, rgba(139,92,246,0.05) 100%);
+    backdrop-filter: blur(20px); border: 1px solid rgba(99,102,241,0.2);
+    border-radius: 20px; padding: 28px; transition: all 0.4s; position: relative; overflow: hidden;
+  }
+  .license-advanced-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, #6366f1, #8b5cf6, #ec4899); opacity: 0; transition: opacity 0.3s;
+  }
+  .license-advanced-card:hover {
+    transform: translateY(-8px); border-color: rgba(99,102,241,0.5);
+    box-shadow: 0 25px 50px rgba(99,102,241,0.25);
+  }
+  .license-advanced-card:hover::before { opacity: 1; }
+  .license-flag {
+    width: 64px; height: 64px; border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(139,92,246,0.2));
+    border: 2px solid rgba(99,102,241,0.3); margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .license-flag img {
+    width: 100%; height: 100%; object-fit: cover;
+  }
+  .section-divider {
+    height: 1px; background: linear-gradient(90deg, transparent, rgba(99,102,241,0.3), transparent);
+    margin: 60px 0;
+  }
+  .badge-glow { animation: badgeGlow 3s ease-in-out infinite; }
+  @keyframes badgeGlow {
+    0%, 100% { box-shadow: 0 0 20px rgba(99,102,241,0.3); }
+    50% { box-shadow: 0 0 40px rgba(99,102,241,0.6); }
+  }
+  .icon-wrapper {
+    width: 56px; height: 56px; border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.75rem; flex-shrink: 0;
+  }
+  .exchange-card {
+    background: linear-gradient(135deg, rgba(99,102,241,0.08) 0%, rgba(139,92,246,0.05) 100%);
+    backdrop-filter: blur(20px); border: 1px solid rgba(99,102,241,0.2);
+    border-radius: 20px; padding: 24px; transition: all 0.4s; position: relative; overflow: hidden;
+  }
+  .exchange-card:hover { transform: translateY(-6px); border-color: rgba(99,102,241,0.5); box-shadow: 0 25px 50px rgba(99,102,241,0.2); }
+  .exchange-card.open { border-color: rgba(16,185,129,0.5); }
+  .exchange-card.open::after {
+    content: ''; position: absolute; top: 12px; left: 12px;
+    width: 10px; height: 10px; border-radius: 50%; background: #10b981;
+    box-shadow: 0 0 10px #10b981; animation: pulse 2s infinite;
+  }
+  [dir="rtl"] .exchange-card.open::after { left: auto; right: 12px; }
+  .exchange-card.closed { border-color: rgba(239,68,68,0.3); }
+  .exchange-flag {
+    width: 48px; height: 36px; border-radius: 6px; overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1);
+    flex-shrink: 0;
+  }
+  .exchange-flag img {
+    width: 100%; height: 100%; object-fit: cover;
+  }
+  .session-card {
+    background: linear-gradient(135deg, rgba(236,72,153,0.08) 0%, rgba(219,39,119,0.05) 100%);
+    backdrop-filter: blur(20px); border: 1px solid rgba(236,72,153,0.2);
+    border-radius: 20px; padding: 28px; transition: all 0.4s;
+  }
+  .session-card:hover { transform: translateY(-6px); border-color: rgba(236,72,153,0.5); box-shadow: 0 25px 50px rgba(236,72,153,0.2); }
+  .session-active { background: linear-gradient(135deg, rgba(16,185,129,0.15) 0%, rgba(5,150,105,0.1) 100%); border-color: rgba(16,185,129,0.4); }
+  .overlap-indicator {
+    background: linear-gradient(90deg, rgba(245,158,11,0.2), rgba(217,119,6,0.2));
+    border: 1px solid rgba(245,158,11,0.4); border-radius: 12px; padding: 16px;
+  }
+  .team-section-hero {
+    background: linear-gradient(135deg, #0a0e27 0%, #1a1f4e 50%, #0a0e27 100%);
+    position: relative; overflow: hidden;
+  }
+  .tree-wrapper {
+    background: linear-gradient(135deg, rgba(99,102,241,0.05) 0%, rgba(139,92,246,0.03) 100%);
+    border: 2px solid rgba(99,102,241,0.3);
+    border-radius: 32px;
+    padding: 60px 20px;
+    overflow-x: auto;
+    position: relative;
+  }
+  .tree-svg-container {
+    min-width: 1100px;
+    position: relative;
+    padding: 20px;
+  }
+  .tree-node-modern {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    z-index: 10;
+  }
+  .tree-node-modern:hover { transform: translate(-50%, -50%) scale(1.08); z-index: 20; }
+  .node-card {
+    background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(139,92,246,0.15));
+    backdrop-filter: blur(20px);
+    border: 2px solid rgba(99,102,241,0.4);
+    border-radius: 20px;
+    padding: 20px;
+    text-align: center;
+    min-width: 160px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    position: relative;
+    overflow: hidden;
+  }
+  .node-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, #6366f1, #8b5cf6, #ec4899);
+  }
+  .node-card.leader-card {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6, #ec4899);
+    border-color: #fbbf24;
+    min-width: 240px;
+    padding: 28px;
+    box-shadow: 0 0 60px rgba(99,102,241,0.6), 0 0 100px rgba(236,72,153,0.3);
+    animation: leaderGlow 3s ease-in-out infinite;
+  }
+  @keyframes leaderGlow {
+    0%, 100% { box-shadow: 0 0 60px rgba(99,102,241,0.6), 0 0 100px rgba(236,72,153,0.3); }
+    50% { box-shadow: 0 0 80px rgba(99,102,241,0.8), 0 0 120px rgba(236,72,153,0.5); }
+  }
+  .node-card.leader-card::before { background: linear-gradient(90deg, #fbbf24, #f59e0b, #fbbf24); height: 4px; }
+  .node-card.left-card {
+    background: linear-gradient(135deg, rgba(16,185,129,0.25), rgba(5,150,105,0.15));
+    border-color: rgba(16,185,129,0.6);
+  }
+  .node-card.left-card::before { background: linear-gradient(90deg, #10b981, #059669); }
+  .node-card.right-card {
+    background: linear-gradient(135deg, rgba(236,72,153,0.25), rgba(219,39,119,0.15));
+    border-color: rgba(236,72,153,0.6);
+  }
+  .node-card.right-card::before { background: linear-gradient(90deg, #ec4899, #db2777); }
+  .node-card.member-card {
+    min-width: 130px; padding: 14px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04));
+    border-color: rgba(255,255,255,0.2);
+  }
+  .node-card.member-card::before { background: linear-gradient(90deg, rgba(255,255,255,0.3), rgba(255,255,255,0.1)); }
+  .node-avatar-modern {
+    width: 64px; height: 64px; border-radius: 50%;
+    margin: 0 auto 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    border: 3px solid white;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+  .leader-card .node-avatar-modern {
+    width: 80px; height: 80px; font-size: 2.5rem;
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    border-color: #fbbf24;
+  }
+  .left-card .node-avatar-modern { background: linear-gradient(135deg, #10b981, #059669); border-color: #10b981; }
+  .right-card .node-avatar-modern { background: linear-gradient(135deg, #ec4899, #db2777); border-color: #ec4899; }
+  .member-card .node-avatar-modern {
+    width: 44px; height: 44px; font-size: 1.3rem;
+    background: linear-gradient(135deg, rgba(99,102,241,0.5), rgba(139,92,246,0.5));
+    border-width: 2px;
+  }
+  .node-name-modern { font-weight: 800; font-size: 1rem; margin-bottom: 4px; color: white; }
+  .leader-card .node-name-modern { font-size: 1.2rem; }
+  .node-role-modern { font-size: 0.8rem; opacity: 0.85; margin-bottom: 10px; color: rgba(255,255,255,0.9); }
+  .node-profit-modern {
+    font-size: 0.95rem; font-weight: 800; color: #10b981;
+    background: rgba(16,185,129,0.2);
+    padding: 6px 14px; border-radius: 12px;
+    display: inline-block;
+    border: 1px solid rgba(16,185,129,0.4);
+  }
+  .leader-card .node-profit-modern {
+    background: rgba(255,255,255,0.25); color: white; font-size: 1.15rem;
+    border-color: rgba(255,255,255,0.4);
+  }
+  .branch-label-modern {
+    position: absolute;
+    font-size: 0.9rem; font-weight: 800;
+    padding: 8px 20px; border-radius: 24px;
+    transform: translate(-50%, -50%);
+    z-index: 15;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+  .branch-label-modern.left-label { background: linear-gradient(135deg, #10b981, #059669); color: white; border: 2px solid rgba(255,255,255,0.3); }
+  .branch-label-modern.right-label { background: linear-gradient(135deg, #ec4899, #db2777); color: white; border: 2px solid rgba(255,255,255,0.3); }
+  .level-indicator {
+    position: absolute; right: 20px;
+    padding: 8px 16px; border-radius: 12px;
+    font-size: 0.85rem; font-weight: 700;
+    background: rgba(99,102,241,0.2);
+    border: 1px solid rgba(99,102,241,0.4);
+    color: var(--accent); z-index: 5;
+  }
+  [dir="ltr"] .level-indicator { right: auto; left: 20px; }
+  .rank-card {
+    background: linear-gradient(135deg, rgba(99,102,241,0.08) 0%, rgba(139,92,246,0.05) 100%);
+    backdrop-filter: blur(20px); border: 1px solid rgba(99,102,241,0.2);
+    border-radius: 20px; padding: 28px; transition: all 0.4s; position: relative; overflow: hidden;
+  }
+  .rank-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, #6366f1, #8b5cf6, #ec4899); opacity: 0; transition: opacity 0.3s;
+  }
+  .rank-card:hover { transform: translateY(-8px); border-color: rgba(99,102,241,0.5); box-shadow: 0 25px 50px rgba(99,102,241,0.25); }
+  .rank-card:hover::before { opacity: 1; }
+  .rank-bronze { border-color: rgba(180,83,9,0.4); }
+  .rank-bronze::before { background: linear-gradient(90deg, #b45309, #d97706, #b45309); }
+  .rank-silver { border-color: rgba(148,163,184,0.4); }
+  .rank-silver::before { background: linear-gradient(90deg, #94a3b8, #cbd5e1, #94a3b8); }
+  .rank-gold { border-color: rgba(234,179,8,0.4); }
+  .rank-gold::before { background: linear-gradient(90deg, #eab308, #facc15, #eab308); }
+  .rank-platinum { border-color: rgba(168,85,247,0.4); }
+  .rank-platinum::before { background: linear-gradient(90deg, #a855f7, #c084fc, #a855f7); }
+  .rank-diamond { border-color: rgba(236,72,153,0.5); }
+  .rank-diamond::before { background: linear-gradient(90deg, #ec4899, #f472b6, #ec4899); }
+  .revenue-share-card {
+    background: linear-gradient(135deg, rgba(245,158,11,0.08) 0%, rgba(217,119,6,0.05) 100%);
+    backdrop-filter: blur(20px); border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 20px; padding: 28px; transition: all 0.4s;
+  }
+  .revenue-share-card:hover { transform: translateY(-6px); border-color: rgba(245,158,11,0.5); box-shadow: 0 25px 50px rgba(245,158,11,0.2); }
+  .share-bar { height: 8px; border-radius: 4px; background: rgba(255,255,255,0.1); overflow: hidden; margin-top: 8px; }
+  .share-bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, #6366f1, #8b5cf6, #ec4899); transition: width 1s ease; }
+  .explain-card {
+    background: linear-gradient(135deg, rgba(99,102,241,0.08) 0%, rgba(139,92,246,0.05) 100%);
+    backdrop-filter: blur(20px); border: 1px solid rgba(99,102,241,0.2);
+    border-radius: 20px; padding: 28px; transition: all 0.4s;
+  }
+  .explain-card:hover { transform: translateY(-4px); border-color: rgba(99,102,241,0.4); }
+  .team-calc-input {
+    background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.3);
+    color: var(--text); padding: 14px 18px; border-radius: 12px; width: 100%; outline: none; transition: all 0.3s;
+  }
+  .team-calc-input:focus { border-color: var(--accent); box-shadow: 0 0 20px rgba(99,102,241,0.3); }
+  input, select {
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+    padding: 12px 16px; border-radius: 10px; width: 100%; outline: none;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+  .nav-link { color: var(--text2); transition: color 0.2s; cursor: pointer; }
+  .nav-link:hover { color: var(--accent); }
+  .law-card {
+    background: var(--card); border-left: 4px solid var(--accent);
+    border-radius: 12px; padding: 20px;
+  }
+  [dir="ltr"] .law-card { border-left: none; border-right: 4px solid var(--accent); }
+  .hidden { display: none !important; }
+
+  /* Language Switcher Styles */
+  .lang-switcher {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .lang-switcher:hover {
+    border-color: var(--accent);
+    background: rgba(99,102,241,0.1);
+  }
+  .lang-flag-img {
+    width: 24px;
+    height: 18px;
+    border-radius: 3px;
+    object-fit: cover;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  }
+  .lang-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .lang-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 8px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px;
+    min-width: 220px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    z-index: 100;
+    display: none;
+  }
+  [dir="ltr"] .lang-dropdown { right: auto; left: 0; }
+  .lang-dropdown.show { display: block; }
+  .lang-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text);
+  }
+  .lang-option:hover {
+    background: rgba(99,102,241,0.15);
+  }
+  .lang-option.active {
+    background: rgba(99,102,241,0.2);
+    border: 1px solid var(--accent);
+  }
+  .lang-option-flag {
+    width: 32px;
+    height: 24px;
+    border-radius: 4px;
+    object-fit: cover;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  }
+  .lang-option-name { font-weight: 600; font-size: 14px; }
+  .lang-option-native { font-size: 12px; color: var(--text2); }
+  .lang-relative { position: relative; }
+
+  /* Office flag styles */
+  .office-flag {
+    width: 40px;
+    height: 30px;
+    border-radius: 4px;
+    object-fit: cover;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+</style>
+</head>
+<body class="scroll-smooth">
+
+<nav class="fixed top-0 w-full z-50 border-b border-main" style="background: var(--bg2); backdrop-filter: blur(20px);">
+  <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <img src="https://image.qwenlm.ai/public_source/4310b2a6-b4ee-48d5-ae03-c6aaae383106/1a5016e1f-ba79-4cbd-8225-a5c7244a14ec.png" alt="MRX Ai" class="w-12 h-12 rounded-xl">
+      <div><div class="font-bold text-xl gradient-text">MRX Ai</div><div class="text-xs text-sub" data-i18n="tagline">Global Investment Platform</div></div>
+    </div>
+    <div class="hidden lg:flex items-center gap-6">
+      <a href="#home" class="nav-link" data-i18n="nav_home">الرئيسية</a>
+      <a href="#download" class="nav-link" data-i18n="nav_download">تحميل التطبيق</a>
+      <a href="#market" class="nav-link" data-i18n="nav_market">السوق</a>
+      <a href="#exchanges" class="nav-link" data-i18n="nav_exchanges">البورصات</a>
+      <a href="#team" class="nav-link" data-i18n="nav_team">الفريق</a>
+      <a href="#invest" class="nav-link" data-i18n="nav_invest">الاستثمار</a>
+      <a href="#calculator" class="nav-link" data-i18n="nav_calc">الحاسبة</a>
+      <a href="#roadmap" class="nav-link" data-i18n="nav_roadmap">خارطة الطريق</a>
+      <a href="#licenses" class="nav-link" data-i18n="nav_licenses">التراخيص</a>
+      <a href="#location" class="nav-link" data-i18n="nav_location">الموقع</a>
+      <a href="#laws" class="nav-link" data-i18n="nav_laws">القوانين</a>
+    </div>
+    <div class="flex items-center gap-3">
+      <div class="lang-relative">
+        <div class="lang-switcher" id="langSwitcherBtn">
+          <img id="currentLangFlag" src="https://flagcdn.com/w80/sa.png" alt="Flag" class="lang-flag-img">
+          <span class="lang-name" id="currentLangName">العربية</span>
+          <span style="font-size: 10px;">▼</span>
+        </div>
+        <div class="lang-dropdown" id="langDropdown">
+          <div class="lang-option active" data-lang="ar"><img src="https://flagcdn.com/w80/sa.png" alt="SA" class="lang-option-flag"><div><div class="lang-option-name">العربية</div><div class="lang-option-native">Arabic</div></div></div>
+          <div class="lang-option" data-lang="en"><img src="https://flagcdn.com/w80/gb.png" alt="GB" class="lang-option-flag"><div><div class="lang-option-name">English</div><div class="lang-option-native">English</div></div></div>
+          <div class="lang-option" data-lang="fr"><img src="https://flagcdn.com/w80/fr.png" alt="FR" class="lang-option-flag"><div><div class="lang-option-name">Français</div><div class="lang-option-native">French</div></div></div>
+          <div class="lang-option" data-lang="de"><img src="https://flagcdn.com/w80/de.png" alt="DE" class="lang-option-flag"><div><div class="lang-option-name">Deutsch</div><div class="lang-option-native">German</div></div></div>
+          <div class="lang-option" data-lang="ru"><img src="https://flagcdn.com/w80/ru.png" alt="RU" class="lang-option-flag"><div><div class="lang-option-name">Русский</div><div class="lang-option-native">Russian</div></div></div>
+          <div class="lang-option" data-lang="ku"><img src="https://flagcdn.com/w80/iq.png" alt="IQ" class="lang-option-flag"><div><div class="lang-option-name">کوردی</div><div class="lang-option-native">Kurdish</div></div></div>
+          <div class="lang-option" data-lang="fa"><img src="https://flagcdn.com/w80/ir.png" alt="IR" class="lang-option-flag"><div><div class="lang-option-name">فارسی</div><div class="lang-option-native">Persian</div></div></div>
+        </div>
+      </div>
+      <button id="themeToggle" class="p-2 rounded-lg border-main" style="background: var(--card); border: 1px solid var(--border);">
+        <span id="themeIcon">🌙</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<div class="fixed top-16 w-full z-40 overflow-hidden py-2" style="background: var(--bg2); border-bottom: 1px solid var(--border);">
+  <div class="ticker whitespace-nowrap">
+    <div class="flex gap-12 px-4">
+      <span class="flex items-center gap-2"><span class="text-sub">BTC/USD</span> <span class="font-bold">$67,432.18</span> <span class="text-green-500">▲ 2.34%</span></span>
+      <span class="flex items-center gap-2"><span class="text-sub">ETH/USD</span> <span class="font-bold">$3,521.45</span> <span class="text-green-500">▲ 1.87%</span></span>
+      <span class="flex items-center gap-2"><span class="text-sub">MRX/USD</span> <span class="font-bold">$1.24</span> <span class="text-green-500">▲ 5.67%</span></span>
+      <span class="flex items-center gap-2"><span class="text-sub">BNB/USD</span> <span class="font-bold">$612.33</span> <span class="text-red-500">▼ 0.45%</span></span>
+      <span class="flex items-center gap-2"><span class="text-sub">SOL/USD</span> <span class="font-bold">$178.92</span> <span class="text-green-500">▲ 3.21%</span></span>
+    </div>
+    <div class="flex gap-12 px-4">
+      <span class="flex items-center gap-2"><span class="text-sub">BTC/USD</span> <span class="font-bold">$67,432.18</span> <span class="text-green-500">▲ 2.34%</span></span>
+      <span class="flex items-center gap-2"><span class="text-sub">ETH/USD</span> <span class="font-bold">$3,521.45</span> <span class="text-green-500">▲ 1.87%</span></span>
+      <span class="flex items-center gap-2"><span class="text-sub">MRX/USD</span> <span class="font-bold">$1.24</span> <span class="text-green-500">▲ 5.67%</span></span>
+      <span class="flex items-center gap-2"><span class="text-sub">BNB/USD</span> <span class="font-bold">$612.33</span> <span class="text-red-500">▼ 0.45%</span></span>
+      <span class="flex items-center gap-2"><span class="text-sub">SOL/USD</span> <span class="font-bold">$178.92</span> <span class="text-green-500">▲ 3.21%</span></span>
+    </div>
+  </div>
+</div>
+
+<section id="home" class="hero-bg pt-32 pb-20 px-4">
+  <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
+    <div class="fade-in">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-6" style="background: var(--card); border: 1px solid var(--border);">
+        <span class="w-2 h-2 rounded-full bg-green-500 pulse-dot"></span>
+        <span class="text-sm text-sub" data-i18n="live_status">مباشر • 7,000,000+ مستخدم نشط</span>
+      </div>
+      <h1 class="text-5xl lg:text-6xl font-black mb-6 leading-tight">
+        <span data-i18n="hero_title1">منصة</span>
+        <span class="gradient-text"> MRX Ai </span>
+        <span data-i18n="hero_title2">الاستثمارية العالمية</span>
+      </h1>
+      <p class="text-xl text-sub mb-8 leading-relaxed" data-i18n="hero_desc">منصة استثمار رقمية متطورة مدعومة بالذكاء الاصطناعي وتقنية البلوكشين، تقدم عوائد يومية مضمونة لمدة 732 يوماً.</p>
+      <div class="flex flex-wrap gap-4 mb-8">
+        <a href="#download" class="btn-primary inline-flex items-center gap-2" data-i18n="btn_start">ابدأ الاستثمار الآن</a>
+        <a href="#team" class="px-6 py-3 rounded-xl border-main font-semibold" style="background: var(--card); border: 1px solid var(--border);" data-i18n="btn_learn">تعرف على نظام الفريق</a>
+      </div>
+      <div class="grid grid-cols-3 gap-4">
+        <div class="stat-card p-4"><div class="text-2xl font-bold gradient-text">7M+</div><div class="text-xs text-sub" data-i18n="stat_users">مستخدم نشط</div></div>
+        <div class="stat-card p-4"><div class="text-2xl font-bold gradient-text">732</div><div class="text-xs text-sub" data-i18n="stat_days">يوم عوائد</div></div>
+        <div class="stat-card p-4"><div class="text-2xl font-bold gradient-text">6%</div><div class="text-xs text-sub" data-i18n="stat_daily">عائد يومي</div></div>
+      </div>
+    </div>
+    <div class="floating">
+      <img src="https://image.qwenlm.ai/public_source/4310b2a6-b4ee-48d5-ae03-c6aaae383106/1a5016e1f-ba79-4cbd-8225-a5c7244a14ec.png" alt="MRX Ai" class="w-full max-w-md mx-auto rounded-3xl glow">
+    </div>
+  </div>
+</section>
+
+<section id="download" class="py-16 px-4 download-hero">
+  <div class="max-w-7xl mx-auto relative" style="z-index: 2;">
+    <div class="text-center mb-10">
+      <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/20 backdrop-blur-md border border-white/30 mb-6">
+        <span class="text-2xl">🔗</span><span class="font-bold text-white" data-i18n="download_badge">رابط التحميل والتسجيل الرسمي</span>
+      </div>
+      <h2 class="text-4xl md:text-6xl font-black text-white mb-4 leading-tight" data-i18n="download_title">حمّل تطبيق MRX Ai وابدأ الاستثمار الآن</h2>
+      <p class="text-xl text-white/90 mb-8 max-w-3xl mx-auto" data-i18n="download_subtitle">انضم إلى أكثر من 7 ملايين مستثمر حول العالم</p>
+    </div>
+    <div class="grid md:grid-cols-3 gap-6 mb-10">
+      <div class="step-card text-center"><div class="step-number pulse-ring mx-auto">1</div><div class="text-4xl mb-3">👤</div><h3 class="text-xl font-bold text-white mb-2" data-i18n="step1_title">أدخل اسمك بالإنجليزية</h3><p class="text-white/80 text-sm" data-i18n="step1_desc">اكتب اسمك الكامل باللغة الإنجليزية</p></div>
+      <div class="step-card text-center"><div class="step-number pulse-ring mx-auto">2</div><div class="text-4xl mb-3">📱</div><h3 class="text-xl font-bold text-white mb-2" data-i18n="step2_title">رقم الهاتف</h3><p class="text-white/80 text-sm" data-i18n="step2_desc">أدخل رقم هاتفك الصحيح</p></div>
+      <div class="step-card text-center"><div class="step-number pulse-ring mx-auto">3</div><div class="text-4xl mb-3">🔐</div><h3 class="text-xl font-bold text-white mb-2" data-i18n="step3_title">كلمة المرور</h3><p class="text-white/80 text-sm" data-i18n="step3_desc">اختر كلمة مرور قوية</p></div>
+    </div>
+    <div class="text-center mb-8">
+      <a href="https://mrx-ai.store/user/register?reference=Hkhdh" target="_blank" rel="noopener" class="download-btn">
+        <span class="text-3xl">🚀</span><span data-i18n="download_cta">اضغط هنا للتحميل والتسجيل الآن</span><span class="text-3xl">🚀</span>
+      </a>
+    </div>
+    <div class="max-w-3xl mx-auto">
+      <div class="link-box text-center text-white">
+        <div class="text-xs text-white/70 mb-2 uppercase tracking-wider" data-i18n="official_link">🔗 رابط التسجيل الرسمي</div>
+        <div class="font-mono text-sm md:text-base break-all" dir="ltr">https://mrx-ai.store/user/register?reference=Hkhdh</div>
+      </div>
+      <div class="flex flex-wrap justify-center gap-4 mt-6 text-white/90 text-sm">
+        <div class="flex items-center gap-2"><span class="text-green-300">✓</span><span data-i18n="feature1">تسجيل مجاني 100%</span></div>
+        <div class="flex items-center gap-2"><span class="text-green-300">✓</span><span data-i18n="feature2">تفعيل فوري</span></div>
+        <div class="flex items-center gap-2"><span class="text-green-300">✓</span><span data-i18n="feature3">دعم 24/7</span></div>
+        <div class="flex items-center gap-2"><span class="text-green-300">✓</span><span data-i18n="feature4">أرباح يومية مضمونة</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="market" class="py-20 px-4" style="background: var(--bg2);">
+  <div class="max-w-7xl mx-auto">
+    <div class="text-center mb-12">
+      <h2 class="section-title gradient-text" data-i18n="market_title">السوق المباشر</h2>
+      <p class="text-sub text-lg" data-i18n="market_desc">أسعار العملات الرقمية المشفرة محدثة لحظياً مع شموع تداول متحركة</p>
+    </div>
+    <div class="grid lg:grid-cols-3 gap-6 mb-8">
+      <div class="candle-container p-6">
+        <div class="flex justify-between items-center mb-4">
+          <div><div class="font-bold text-lg">BTC/USD</div><div class="text-sm text-sub">Bitcoin</div></div>
+          <div class="text-right"><div class="font-bold text-xl text-green-500" id="btcPrice">$67,432.18</div><div class="text-sm text-green-500">▲ +2.34%</div></div>
+        </div>
+        <canvas id="candleBTC" width="400" height="200"></canvas>
+      </div>
+      <div class="candle-container p-6">
+        <div class="flex justify-between items-center mb-4">
+          <div><div class="font-bold text-lg">ETH/USD</div><div class="text-sm text-sub">Ethereum</div></div>
+          <div class="text-right"><div class="font-bold text-xl text-green-500" id="ethPrice">$3,521.45</div><div class="text-sm text-green-500">▲ +1.87%</div></div>
+        </div>
+        <canvas id="candleETH" width="400" height="200"></canvas>
+      </div>
+      <div class="candle-container p-6">
+        <div class="flex justify-between items-center mb-4">
+          <div><div class="font-bold text-lg">MRX/USD</div><div class="text-sm text-sub">MRX Token</div></div>
+          <div class="text-right"><div class="font-bold text-xl text-green-500" id="mrxPrice">$1.24</div><div class="text-sm text-green-500">▲ +5.67%</div></div>
+        </div>
+        <canvas id="candleMRX" width="400" height="200"></canvas>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="stat-card p-4"><div class="text-xs text-sub">SOL/USD</div><div class="font-bold">$178.92</div><div class="text-sm text-green-500">▲ 3.21%</div></div>
+      <div class="stat-card p-4"><div class="text-xs text-sub">BNB/USD</div><div class="font-bold">$612.33</div><div class="text-sm text-red-500">▼ 0.45%</div></div>
+      <div class="stat-card p-4"><div class="text-xs text-sub">XRP/USD</div><div class="font-bold">$0.6234</div><div class="text-sm text-green-500">▲ 1.12%</div></div>
+      <div class="stat-card p-4"><div class="text-xs text-sub">ADA/USD</div><div class="font-bold">$0.4521</div><div class="text-sm text-green-500">▲ 2.08%</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="exchanges" class="py-24 px-4" style="background: linear-gradient(135deg, #0a0e27 0%, #1a1f4e 100%); position: relative; overflow: hidden;">
+  <div style="position: absolute; inset: 0; background-image: radial-gradient(circle at 10% 20%, rgba(99,102,241,0.15) 0%, transparent 40%), radial-gradient(circle at 90% 80%, rgba(139,92,246,0.15) 0%, transparent 40%); pointer-events: none;"></div>
+  <div class="max-w-7xl mx-auto relative" style="z-index: 2;">
+    <div class="text-center mb-16">
+      <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full badge-glow mb-6" style="background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(139,92,246,0.2)); border: 1px solid rgba(99,102,241,0.4);">
+        <span class="text-2xl">🌍</span><span class="font-bold gradient-text" data-i18n="exchanges_badge">البورصات والجلسات العالمية</span>
+      </div>
+      <h2 class="text-4xl md:text-6xl font-black mb-4">
+        <span class="gradient-text" data-i18n="exchanges_main_title">جميع البورصات العالمية</span><br>
+        <span class="text-white" data-i18n="exchanges_main_subtitle">في مكان واحد مع أوقات التداول الحية</span>
+      </h2>
+    </div>
+    <div class="mb-16">
+      <h3 class="text-2xl md:text-3xl font-bold mb-8 text-center"><span class="gradient-text" data-i18n="sessions_title">الجلسات التداولية العالمية</span></h3>
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="session-card session-active">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="flex items-center gap-2">
+              <img src="https://flagcdn.com/w80/jp.png" alt="Japan" class="lang-option-flag">
+              <img src="https://flagcdn.com/w80/cn.png" alt="China" class="lang-option-flag">
+            </div>
+            <div><h4 class="font-bold text-white" data-i18n="session_asia">الجلسة الآسيوية</h4><div class="flex items-center gap-2 text-xs"><span class="w-2 h-2 rounded-full bg-green-500 pulse-dot"></span><span class="text-green-400" data-i18n="session_open">مفتوحة</span></div></div>
+          </div>
+          <div class="space-y-2 text-sm">
+            <div class="flex justify-between"><span class="text-sub" data-i18n="session_time">الوقت (UTC)</span><span class="font-bold text-white">00:00 - 09:00</span></div>
+            <div class="flex justify-between"><span class="text-sub" data-i18n="session_main">البورصة الرئيسية</span><span class="font-bold text-white">طوكيو، شنغهاي</span></div>
+          </div>
+        </div>
+        <div class="session-card">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="flex items-center gap-2">
+              <img src="https://flagcdn.com/w80/gb.png" alt="UK" class="lang-option-flag">
+              <img src="https://flagcdn.com/w80/de.png" alt="Germany" class="lang-option-flag">
+            </div>
+            <div><h4 class="font-bold text-white" data-i18n="session_europe">الجلسة الأوروبية</h4><div class="flex items-center gap-2 text-xs"><span class="w-2 h-2 rounded-full bg-gray-500"></span><span class="text-gray-400" data-i18n="session_closed">مغلقة</span></div></div>
+          </div>
+          <div class="space-y-2 text-sm">
+            <div class="flex justify-between"><span class="text-sub" data-i18n="session_time">الوقت (UTC)</span><span class="font-bold text-white">07:00 - 16:00</span></div>
+            <div class="flex justify-between"><span class="text-sub" data-i18n="session_main">البورصة الرئيسية</span><span class="font-bold text-white">لندن، فرانكفورت</span></div>
+          </div>
+        </div>
+        <div class="session-card">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="flex items-center gap-2">
+              <img src="https://flagcdn.com/w80/us.png" alt="USA" class="lang-option-flag">
+            </div>
+            <div><h4 class="font-bold text-white" data-i18n="session_america">الجلسة الأمريكية</h4><div class="flex items-center gap-2 text-xs"><span class="w-2 h-2 rounded-full bg-gray-500"></span><span class="text-gray-400" data-i18n="session_closed">مغلقة</span></div></div>
+          </div>
+          <div class="space-y-2 text-sm">
+            <div class="flex justify-between"><span class="text-sub" data-i18n="session_time">الوقت (UTC)</span><span class="font-bold text-white">13:30 - 22:00</span></div>
+            <div class="flex justify-between"><span class="text-sub" data-i18n="session_main">البورصة الرئيسية</span><span class="font-bold text-white">نيويورك، شيكاغو</span></div>
+          </div>
+        </div>
+        <div class="session-card">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="flex items-center gap-2">
+              <img src="https://flagcdn.com/w80/eu.png" alt="World" class="lang-option-flag">
+            </div>
+            <div><h4 class="font-bold text-white" data-i18n="session_crypto">جلسة العملات الرقمية</h4><div class="flex items-center gap-2 text-xs"><span class="w-2 h-2 rounded-full bg-green-500 pulse-dot"></span><span class="text-green-400" data-i18n="session_247">24/7 مفتوحة</span></div></div>
+          </div>
+          <div class="space-y-2 text-sm">
+            <div class="flex justify-between"><span class="text-sub" data-i18n="session_time">الوقت (UTC)</span><span class="font-bold text-white">24/7</span></div>
+            <div class="flex justify-between"><span class="text-sub" data-i18n="session_main">البورصة الرئيسية</span><span class="font-bold text-white">Binance, Coinbase</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="overlap-indicator">
+        <div class="flex items-center gap-3 mb-3"><span class="text-2xl">⚡</span><h4 class="font-bold text-white" data-i18n="overlap_title">فترات التداخل (أعلى تقلب وحجم تداول)</h4></div>
+        <div class="grid md:grid-cols-3 gap-4 text-sm">
+          <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-amber-400"></span><span class="text-sub" data-i18n="overlap1">آسيوي-أوروبي: 07:00-09:00 UTC</span></div>
+          <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-amber-400"></span><span class="text-sub" data-i18n="overlap2">أوروبي-أمريكي: 13:30-16:00 UTC</span></div>
+          <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-amber-400"></span><span class="text-sub" data-i18n="overlap3">أمريكي-آسيوي: 22:00-00:00 UTC</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="section-divider"></div>
+    <div class="mb-8">
+      <h3 class="text-2xl md:text-3xl font-bold mb-8 text-center"><span class="gradient-text" data-i18n="all_exchanges_title">جميع البورصات العالمية</span></h3>
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5" id="exchangesGrid"></div>
+    </div>
+    <div class="stat-card p-6 mt-8">
+      <div class="grid md:grid-cols-4 gap-6 text-center">
+        <div><div class="text-3xl font-bold text-green-500" id="openMarkets">0</div><div class="text-sub text-sm" data-i18n="markets_open">بورصة مفتوحة الآن</div></div>
+        <div><div class="text-3xl font-bold text-red-500" id="closedMarkets">0</div><div class="text-sub text-sm" data-i18n="markets_closed">بورصة مغلقة</div></div>
+        <div><div class="text-3xl font-bold gradient-text" id="totalMarkets">0</div><div class="text-sub text-sm" data-i18n="total_markets">إجمالي البورصات</div></div>
+        <div><div class="text-3xl font-bold text-amber-400" id="activeSession">-</div><div class="text-sub text-sm" data-i18n="current_session">الجلسة النشطة</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="team" class="team-section-hero py-24 px-4 relative">
+  <div class="max-w-7xl mx-auto relative" style="z-index: 2;">
+    <div class="text-center mb-16">
+      <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full badge-glow mb-6" style="background: linear-gradient(135deg, rgba(236,72,153,0.2), rgba(219,39,119,0.2)); border: 1px solid rgba(236,72,153,0.4);">
+        <span class="text-2xl"></span><span class="font-bold text-pink-400" data-i18n="team_badge">نظام بناء الفريق وتقسيم الأرباح</span>
+      </div>
+      <h2 class="text-4xl md:text-6xl font-black mb-4">
+        <span class="gradient-text" data-i18n="team_main_title">شبكة الفريق الثنائية</span><br>
+        <span class="text-white" data-i18n="team_main_subtitle">نظام متطور لتوزيع الأرباح</span>
+      </h2>
+      <p class="text-xl text-sub max-w-3xl mx-auto" data-i18n="team_main_desc">نظام ثنائي احترافي لتقسيم الأرباح بين الفريق الأيمن والأيسر مع مكافآت متعددة المستويات وترقيات تلقائية</p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6 mb-16">
+      <div class="explain-card">
+        <div class="flex items-start gap-4 mb-4">
+          <div class="icon-wrapper" style="background: linear-gradient(135deg, rgba(99,102,241,0.3), rgba(139,92,246,0.3));"></div>
+          <div>
+            <h3 class="text-xl font-bold mb-2 text-white" data-i18n="explain_1_title">النظام الثنائي (Binary)</h3>
+            <p class="text-sm text-sub" data-i18n="explain_1_desc">كل عضو يمكنه بناء فريقين فقط: فريق أيمن وفريق أيسر. هذا النظام يضمن التوازن والنمو المستدام للجميع.</p>
+          </div>
+        </div>
+      </div>
+      <div class="explain-card">
+        <div class="flex items-start gap-4 mb-4">
+          <div class="icon-wrapper" style="background: linear-gradient(135deg, rgba(16,185,129,0.3), rgba(5,150,105,0.3));">⚖️</div>
+          <div>
+            <h3 class="text-xl font-bold mb-2 text-white" data-i18n="explain_2_title">توزيع الأرباح العادل</h3>
+            <p class="text-sm text-sub" data-i18n="explain_2_desc">يتم توزيع الأرباح بشكل عادل بين القائد وفريقيه الأيمن والأيسر، مع مكافآت إضافية للشركة تحفز النمو.</p>
+          </div>
+        </div>
+      </div>
+      <div class="explain-card">
+        <div class="flex items-start gap-4 mb-4">
+          <div class="icon-wrapper" style="background: linear-gradient(135deg, rgba(245,158,11,0.3), rgba(217,119,6,0.3));">🏆</div>
+          <div>
+            <h3 class="text-xl font-bold mb-2 text-white" data-i18n="explain_3_title">نظام الترقيات التلقائي</h3>
+            <p class="text-sm text-sub" data-i18n="explain_3_desc">5 مستويات احترافية من Bronze إلى Diamond، ترقية تلقائية عند تحقيق الأهداف مع مكافآت متزايدة.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mb-16">
+      <div class="text-center mb-10">
+        <h3 class="text-3xl font-bold mb-3 gradient-text" data-i18n="revenue_share_title">توزيع الإيرادات والأرباح</h3>
+        <p class="text-sub" data-i18n="revenue_share_desc">نظام شفاف يوضح كيفية توزيع الأرباح بين جميع الأطراف</p>
+      </div>
+      <div class="grid lg:grid-cols-2 gap-8 items-center">
+        <div class="stat-card p-8">
+          <div class="profit-pie-container" style="position: relative; width: 280px; height: 280px; margin: 0 auto;">
+            <svg viewBox="0 0 280 280" class="w-full h-full">
+              <circle cx="140" cy="140" r="120" fill="none" stroke="#6366f1" stroke-width="40" stroke-dasharray="301.59 753.98" stroke-dashoffset="0" transform="rotate(-90 140 140)"/>
+              <circle cx="140" cy="140" r="120" fill="none" stroke="#10b981" stroke-width="40" stroke-dasharray="188.50 753.98" stroke-dashoffset="-301.59" transform="rotate(-90 140 140)"/>
+              <circle cx="140" cy="140" r="120" fill="none" stroke="#ec4899" stroke-width="40" stroke-dasharray="150.80 753.98" stroke-dashoffset="-490.09" transform="rotate(-90 140 140)"/>
+              <circle cx="140" cy="140" r="120" fill="none" stroke="#f59e0b" stroke-width="40" stroke-dasharray="113.10 753.98" stroke-dashoffset="-640.89" transform="rotate(-90 140 140)"/>
+              <circle cx="140" cy="140" r="85" fill="var(--bg2)" stroke="var(--border)" stroke-width="2"/>
+              <text id="svgText1" x="140" y="130" text-anchor="middle" fill="white" font-size="14" font-weight="bold">توزيع</text>
+              <text id="svgText2" x="140" y="150" text-anchor="middle" fill="white" font-size="14" font-weight="bold">الأرباح</text>
+              <text x="140" y="170" text-anchor="middle" fill="#10b981" font-size="16" font-weight="bold">100%</text>
+            </svg>
+          </div>
+        </div>
+        <div class="space-y-4">
+          <div class="revenue-share-card">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl" style="background: linear-gradient(135deg, #6366f1, #8b5cf6);">👑</div>
+                <div><h4 class="font-bold text-white" data-i18n="share_leader">القائد (المستوى الأول)</h4><p class="text-xs text-sub" data-i18n="share_leader_desc">40% من إجمالي أرباح الفريق</p></div>
+              </div>
+              <div class="text-3xl font-bold gradient-text">40%</div>
+            </div>
+            <div class="share-bar"><div class="share-bar-fill" style="width: 40%;"></div></div>
+          </div>
+          <div class="revenue-share-card">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl" style="background: linear-gradient(135deg, #10b981, #059669);">🌿</div>
+                <div><h4 class="font-bold text-white" data-i18n="share_left">الفريق الأيسر</h4><p class="text-xs text-sub" data-i18n="share_left_desc">25% من إجمالي أرباح الفريق</p></div>
+              </div>
+              <div class="text-3xl font-bold text-green-500">25%</div>
+            </div>
+            <div class="share-bar"><div class="share-bar-fill" style="width: 25%; background: linear-gradient(90deg, #10b981, #059669);"></div></div>
+          </div>
+          <div class="revenue-share-card">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl" style="background: linear-gradient(135deg, #ec4899, #db2777);">🌸</div>
+                <div><h4 class="font-bold text-white" data-i18n="share_right">الفريق الأيمن</h4><p class="text-xs text-sub" data-i18n="share_right_desc">20% من إجمالي أرباح الفريق</p></div>
+              </div>
+              <div class="text-3xl font-bold text-pink-500">20%</div>
+            </div>
+            <div class="share-bar"><div class="share-bar-fill" style="width: 20%; background: linear-gradient(90deg, #ec4899, #db2777);"></div></div>
+          </div>
+          <div class="revenue-share-card">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl" style="background: linear-gradient(135deg, #f59e0b, #d97706);">💎</div>
+                <div><h4 class="font-bold text-white" data-i18n="share_bonus">مكافأة الشركة</h4><p class="text-xs text-sub" data-i18n="share_bonus_desc">15% مكافآت وحوافز إضافية</p></div>
+              </div>
+              <div class="text-3xl font-bold text-amber-400">15%</div>
+            </div>
+            <div class="share-bar"><div class="share-bar-fill" style="width: 15%; background: linear-gradient(90deg, #f59e0b, #d97706);"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-card p-8 mb-16">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="icon-wrapper" style="background: linear-gradient(135deg, rgba(245,158,11,0.3), rgba(217,119,6,0.3));">💡</div>
+        <h3 class="text-2xl font-bold gradient-text" data-i18n="example_title">مثال عملي توضيحي</h3>
+      </div>
+      <div class="grid md:grid-cols-5 gap-4">
+        <div class="text-center p-6 rounded-2xl" style="background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(139,92,246,0.15)); border: 2px solid rgba(99,102,241,0.4);">
+          <div class="text-4xl mb-2">💰</div>
+          <div class="text-sm text-sub mb-2" data-i18n="example_total">إجمالي الربح</div>
+          <div class="text-3xl font-bold gradient-text">$10,000</div>
+        </div>
+        <div class="text-center p-6 rounded-2xl" style="background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(139,92,246,0.1)); border: 1px solid rgba(99,102,241,0.3);">
+          <div class="text-3xl mb-2">👑</div>
+          <div class="text-sm text-sub mb-2" data-i18n="share_leader">القائد</div>
+          <div class="text-2xl font-bold text-white">$4,000</div>
+          <div class="text-xs text-sub">40%</div>
+        </div>
+        <div class="text-center p-6 rounded-2xl" style="background: linear-gradient(135deg, rgba(16,185,129,0.15), rgba(5,150,105,0.1)); border: 1px solid rgba(16,185,129,0.3);">
+          <div class="text-3xl mb-2">🌿</div>
+          <div class="text-sm text-sub mb-2" data-i18n="share_left">الفريق الأيسر</div>
+          <div class="text-2xl font-bold text-green-500">$2,500</div>
+          <div class="text-xs text-sub">25%</div>
+        </div>
+        <div class="text-center p-6 rounded-2xl" style="background: linear-gradient(135deg, rgba(236,72,153,0.15), rgba(219,39,119,0.1)); border: 1px solid rgba(236,72,153,0.3);">
+          <div class="text-3xl mb-2"></div>
+          <div class="text-sm text-sub mb-2" data-i18n="share_right">الفريق الأيمن</div>
+          <div class="text-2xl font-bold text-pink-500">$2,000</div>
+          <div class="text-xs text-sub">20%</div>
+        </div>
+        <div class="text-center p-6 rounded-2xl" style="background: linear-gradient(135deg, rgba(245,158,11,0.15), rgba(217,119,6,0.1)); border: 1px solid rgba(245,158,11,0.3);">
+          <div class="text-3xl mb-2">💎</div>
+          <div class="text-sm text-sub mb-2" data-i18n="share_bonus">مكافأة الشركة</div>
+          <div class="text-2xl font-bold text-amber-400">$1,500</div>
+          <div class="text-xs text-sub">15%</div>
+        </div>
+      </div>
+      <div class="mt-6 p-4 rounded-xl text-center" style="background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3);">
+        <p class="text-sub text-sm" data-i18n="example_note">✓ جميع الأرباح تُوزع تلقائياً يومياً على حسابات الأعضاء بدون أي تأخير</p>
+      </div>
+    </div>
+
+    <div class="mb-16">
+      <div class="text-center mb-10">
+        <h3 class="text-3xl md:text-4xl font-bold mb-3 gradient-text" data-i18n="tree_title">المخطط البياني للفريق الثنائي</h3>
+        <p class="text-sub" data-i18n="tree_subtitle">تمثيل مرئي كامل لبنية الفريق مع توزيع الأرباح</p>
+      </div>
+      <div class="tree-wrapper">
+        <div class="tree-svg-container" style="height: 780px; position: relative;">
+          <svg class="absolute inset-0 w-full h-full" style="z-index: 1; pointer-events: none;">
+            <defs>
+              <linearGradient id="leaderLine" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" style="stop-color:#fbbf24;stop-opacity:1" />
+                <stop offset="100%" style="stop-color:#6366f1;stop-opacity:0.6" />
+              </linearGradient>
+              <linearGradient id="leftLine" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" style="stop-color:#10b981;stop-opacity:1" />
+                <stop offset="100%" style="stop-color:#10b981;stop-opacity:0.4" />
+              </linearGradient>
+              <linearGradient id="rightLine" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" style="stop-color:#ec4899;stop-opacity:1" />
+                <stop offset="100%" style="stop-color:#ec4899;stop-opacity:0.4" />
+              </linearGradient>
+            </defs>
+            <path d="M 550 130 L 550 200" stroke="url(#leaderLine)" stroke-width="3" fill="none"/>
+            <path d="M 550 200 L 275 200" stroke="url(#leaderLine)" stroke-width="3" fill="none"/>
+            <path d="M 550 200 L 825 200" stroke="url(#leaderLine)" stroke-width="3" fill="none"/>
+            <path d="M 275 200 L 275 260" stroke="url(#leaderLine)" stroke-width="3" fill="none"/>
+            <path d="M 825 200 L 825 260" stroke="url(#leaderLine)" stroke-width="3" fill="none"/>
+            <path d="M 275 370 L 275 430" stroke="url(#leftLine)" stroke-width="2" fill="none"/>
+            <path d="M 275 430 L 130 430" stroke="url(#leftLine)" stroke-width="2" fill="none"/>
+            <path d="M 275 430 L 420 430" stroke="url(#leftLine)" stroke-width="2" fill="none"/>
+            <path d="M 130 430 L 130 490" stroke="url(#leftLine)" stroke-width="2" fill="none"/>
+            <path d="M 420 430 L 420 490" stroke="url(#leftLine)" stroke-width="2" fill="none"/>
+            <path d="M 825 370 L 825 430" stroke="url(#rightLine)" stroke-width="2" fill="none"/>
+            <path d="M 825 430 L 680 430" stroke="url(#rightLine)" stroke-width="2" fill="none"/>
+            <path d="M 825 430 L 970 430" stroke="url(#rightLine)" stroke-width="2" fill="none"/>
+            <path d="M 680 430 L 680 490" stroke="url(#rightLine)" stroke-width="2" fill="none"/>
+            <path d="M 970 430 L 970 490" stroke="url(#rightLine)" stroke-width="2" fill="none"/>
+            <path d="M 130 600 L 130 660" stroke="url(#leftLine)" stroke-width="1.5" stroke-dasharray="4,4" fill="none" opacity="0.6"/>
+            <path d="M 420 600 L 420 660" stroke="url(#leftLine)" stroke-width="1.5" stroke-dasharray="4,4" fill="none" opacity="0.6"/>
+            <path d="M 680 600 L 680 660" stroke="url(#rightLine)" stroke-width="1.5" stroke-dasharray="4,4" fill="none" opacity="0.6"/>
+            <path d="M 970 600 L 970 660" stroke="url(#rightLine)" stroke-width="1.5" stroke-dasharray="4,4" fill="none" opacity="0.6"/>
+          </svg>
+          <div class="level-indicator" style="top: 60px;" data-i18n="level_1">المستوى 1 - القائد</div>
+          <div class="level-indicator" style="top: 260px;" data-i18n="level_2">المستوى 2 - القادة الفرعيون</div>
+          <div class="level-indicator" style="top: 490px;" data-i18n="level_3">المستوى 3 - الأعضاء المباشرون</div>
+          <div class="level-indicator" style="top: 660px;" data-i18n="level_4">المستوى 4 - الفريق الموسع</div>
+          <div class="branch-label-modern left-label" style="top: 310px; left: 140px;" data-i18n="branch_left">الفريق الأيسر 🌿</div>
+          <div class="branch-label-modern right-label" style="top: 310px; left: 960px;" data-i18n="branch_right">الفريق الأيمن 🌸</div>
+
+          <div class="tree-node-modern" style="left: 550px; top: 130px;">
+            <div class="node-card leader-card">
+              <div class="node-avatar-modern">👑</div>
+              <div class="node-name-modern" data-i18n="tree_leader_name">القائد الأعلى</div>
+              <div class="node-role-modern" data-i18n="tree_leader_role">Diamond Leader</div>
+              <div class="node-profit-modern">$12,000/شهر</div>
+            </div>
+          </div>
+          <div class="tree-node-modern" style="left: 275px; top: 320px;">
+            <div class="node-card left-card">
+              <div class="node-avatar-modern">🥇</div>
+              <div class="node-name-modern" data-i18n="left_leader">قائد أيسر</div>
+              <div class="node-role-modern" data-i18n="gold_leader_role">Gold Leader</div>
+              <div class="node-profit-modern">$3,000</div>
+            </div>
+          </div>
+          <div class="tree-node-modern" style="left: 825px; top: 320px;">
+            <div class="node-card right-card">
+              <div class="node-avatar-modern">🌸</div>
+              <div class="node-name-modern" data-i18n="right_leader">قائد أيمن</div>
+              <div class="node-role-modern" data-i18n="silver_leader_role">Silver Leader</div>
+              <div class="node-profit-modern">$2,400</div>
+            </div>
+          </div>
+          <div class="tree-node-modern" style="left: 130px; top: 540px;">
+            <div class="node-card member-card">
+              <div class="node-avatar-modern">👤</div>
+              <div class="node-name-modern" style="font-size: 0.85rem;" data-i18n="member_1">عضو 1</div>
+              <div class="node-profit-modern" style="font-size: 0.75rem;">$450</div>
+            </div>
+          </div>
+          <div class="tree-node-modern" style="left: 420px; top: 540px;">
+            <div class="node-card member-card">
+              <div class="node-avatar-modern">👤</div>
+              <div class="node-name-modern" style="font-size: 0.85rem;" data-i18n="member_2">عضو 2</div>
+              <div class="node-profit-modern" style="font-size: 0.75rem;">$450</div>
+            </div>
+          </div>
+          <div class="tree-node-modern" style="left: 680px; top: 540px;">
+            <div class="node-card member-card">
+              <div class="node-avatar-modern">👤</div>
+              <div class="node-name-modern" style="font-size: 0.85rem;" data-i18n="member_3">عضو 3</div>
+              <div class="node-profit-modern" style="font-size: 0.75rem;">$360</div>
+            </div>
+          </div>
+          <div class="tree-node-modern" style="left: 970px; top: 540px;">
+            <div class="node-card member-card">
+              <div class="node-avatar-modern">👤</div>
+              <div class="node-name-modern" style="font-size: 0.85rem;" data-i18n="member_4">عضو 4</div>
+              <div class="node-profit-modern" style="font-size: 0.75rem;">$360</div>
+            </div>
+          </div>
+          <div class="tree-node-modern" style="left: 60px; top: 710px;">
+            <div class="node-card member-card" style="min-width: 100px; padding: 10px;">
+              <div class="node-avatar-modern" style="width: 36px; height: 36px; font-size: 1rem;">👤</div>
+              <div class="node-profit-modern" style="font-size: 0.7rem;">$180</div>
+            </div>
+          </div>
+          <div class="tree-node-modern" style="left: 200px; top: 710px;">
+            <div class="node-card member-card" style="min-width: 100px; padding: 10px;">
+              <div class="node-avatar-modern" style="width: 36px; height: 36px; font-size: 1rem;">👤</div>
+              <div class="node-profit-modern" style="font-size: 0.7rem;">$180</div>
+            </div>
+          </div>
+          <div class="tree-node-modern" style="left: 350px; top: 710px;">
+            <div class="node-card member-card" style="min-width: 100px; padding: 10px;">
+              <div class="node-avatar-modern" style="width: 36px; height: 36px; font-size: 1rem;">👤</div>
+              <div class="node-profit-modern" style="font-size: 0.7rem;">$180</div>
+            </div>
+          </div>
+          <div class="tree-node-modern" style="left: 490px; top: 710px;">
+            <div class="node-card member-card" style="min-width: 100px; padding: 10px;">
+              <div class="node-avatar-modern" style="width: 36px; height: 36px; font-size: 1rem;">👤</div>
+              <div class="node-profit-modern" style="font-size: 0.7rem;">$180</div>
+            </div>
+          </div>
+          <div class="tree-node-modern" style="left: 610px; top: 710px;">
+            <div class="node-card member-card" style="min-width: 100px; padding: 10px;">
+              <div class="node-avatar-modern" style="width: 36px; height: 36px; font-size: 1rem;">👤</div>
+              <div class="node-profit-modern" style="font-size: 0.7rem;">$150</div>
+            </div>
+          </div>
+          <div class="tree-node-modern" style="left: 750px; top: 710px;">
+            <div class="node-card member-card" style="min-width: 100px; padding: 10px;">
+              <div class="node-avatar-modern" style="width: 36px; height: 36px; font-size: 1rem;">👤</div>
+              <div class="node-profit-modern" style="font-size: 0.7rem;">$150</div>
+            </div>
+          </div>
+          <div class="tree-node-modern" style="left: 900px; top: 710px;">
+            <div class="node-card member-card" style="min-width: 100px; padding: 10px;">
+              <div class="node-avatar-modern" style="width: 36px; height: 36px; font-size: 1rem;">👤</div>
+              <div class="node-profit-modern" style="font-size: 0.7rem;">$150</div>
+            </div>
+          </div>
+          <div class="tree-node-modern" style="left: 1040px; top: 710px;">
+            <div class="node-card member-card" style="min-width: 100px; padding: 10px;">
+              <div class="node-avatar-modern" style="width: 36px; height: 36px; font-size: 1rem;">👤</div>
+              <div class="node-profit-modern" style="font-size: 0.7rem;">$150</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="grid md:grid-cols-4 gap-4 mt-8">
+        <div class="stat-card p-4 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg flex items-center justify-center text-xl" style="background: linear-gradient(135deg, #fbbf24, #f59e0b);">👑</div>
+          <div><div class="font-bold text-sm" data-i18n="legend_leader">القائد</div><div class="text-xs text-sub" data-i18n="legend_leader_desc">40% من الأرباح</div></div>
+        </div>
+        <div class="stat-card p-4 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg flex items-center justify-center text-xl" style="background: linear-gradient(135deg, #10b981, #059669);">🌿</div>
+          <div><div class="font-bold text-sm" data-i18n="legend_left">الفريق الأيسر</div><div class="text-xs text-sub" data-i18n="legend_left_desc">25% من الأرباح</div></div>
+        </div>
+        <div class="stat-card p-4 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg flex items-center justify-center text-xl" style="background: linear-gradient(135deg, #ec4899, #db2777);">🌸</div>
+          <div><div class="font-bold text-sm" data-i18n="legend_right">الفريق الأيمن</div><div class="text-xs text-sub" data-i18n="legend_right_desc">20% من الأرباح</div></div>
+        </div>
+        <div class="stat-card p-4 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg flex items-center justify-center text-xl" style="background: linear-gradient(135deg, #f59e0b, #d97706);">💎</div>
+          <div><div class="font-bold text-sm" data-i18n="legend_bonus">مكافأة الشركة</div><div class="text-xs text-sub" data-i18n="legend_bonus_desc">15% حوافز</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mb-16">
+      <div class="text-center mb-10">
+        <h3 class="text-3xl md:text-4xl font-bold mb-3 gradient-text" data-i18n="ranks_title">نظام المستويات والترقيات</h3>
+        <p class="text-sub" data-i18n="ranks_subtitle">5 مستويات احترافية مع مكافآت متزايدة</p>
+      </div>
+      <div class="grid md:grid-cols-2 lg:grid-cols-5 gap-5">
+        <div class="rank-card rank-bronze">
+          <div class="text-5xl mb-3">🥉</div>
+          <h4 class="text-xl font-bold mb-2 text-white" data-i18n="rank_bronze_name">Bronze</h4>
+          <div class="text-sm text-sub mb-3" data-i18n="rank_bronze_req">3 أعضاء نشطين</div>
+          <div class="text-2xl font-bold gradient-text mb-2">5%</div>
+          <div class="text-xs text-sub" data-i18n="rank_bronze_bonus">مكافأة ترقية: $50</div>
+        </div>
+        <div class="rank-card rank-silver">
+          <div class="text-5xl mb-3">🥈</div>
+          <h4 class="text-xl font-bold mb-2 text-white" data-i18n="rank_silver_name">Silver</h4>
+          <div class="text-sm text-sub mb-3" data-i18n="rank_silver_req">10 أعضاء + $3K حجم</div>
+          <div class="text-2xl font-bold gradient-text mb-2">10%</div>
+          <div class="text-xs text-sub" data-i18n="rank_silver_bonus">مكافأة ترقية: $200</div>
+        </div>
+        <div class="rank-card rank-gold">
+          <div class="text-5xl mb-3">🥇</div>
+          <h4 class="text-xl font-bold mb-2 text-white" data-i18n="rank_gold_name">Gold</h4>
+          <div class="text-sm text-sub mb-3" data-i18n="rank_gold_req">25 عضو + $10K حجم</div>
+          <div class="text-2xl font-bold gradient-text mb-2">15%</div>
+          <div class="text-xs text-sub" data-i18n="rank_gold_bonus">مكافأة ترقية: $500</div>
+        </div>
+        <div class="rank-card rank-platinum">
+          <div class="text-5xl mb-3">💠</div>
+          <h4 class="text-xl font-bold mb-2 text-white" data-i18n="rank_platinum_name">Platinum</h4>
+          <div class="text-sm text-sub mb-3" data-i18n="rank_platinum_req">50 عضو + $30K حجم</div>
+          <div class="text-2xl font-bold gradient-text mb-2">20%</div>
+          <div class="text-xs text-sub" data-i18n="rank_platinum_bonus">مكافأة ترقية: $1,500</div>
+        </div>
+        <div class="rank-card rank-diamond">
+          <div class="text-5xl mb-3">💎</div>
+          <h4 class="text-xl font-bold mb-2 text-white" data-i18n="rank_diamond_name">Diamond</h4>
+          <div class="text-sm text-sub mb-3" data-i18n="rank_diamond_req">100 عضو + $100K حجم</div>
+          <div class="text-2xl font-bold gradient-text mb-2">25%</div>
+          <div class="text-xs text-sub" data-i18n="rank_diamond_bonus">مكافأة ترقية: $5,000</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-card p-8 mb-16">
+      <div class="text-center mb-8">
+        <h3 class="text-3xl font-bold mb-3 gradient-text" data-i18n="team_calc_title">حاسبة أرباح الفريق</h3>
+        <p class="text-sub" data-i18n="team_calc_desc">احسب أرباحك المتوقعة بناءً على حجم فريقك</p>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6 mb-6">
+        <div><label class="block mb-2 font-semibold" data-i18n="team_calc_members">عدد أعضاء الفريق</label><input type="number" id="teamMembers" value="20" min="1" class="team-calc-input"></div>
+        <div><label class="block mb-2 font-semibold" data-i18n="team_calc_avg">متوسط استثمار العضو ($)</label><input type="number" id="teamAvgInvest" value="1000" min="300" class="team-calc-input"></div>
+        <div><label class="block mb-2 font-semibold" data-i18n="team_calc_days">عدد الأيام</label><input type="number" id="teamDays" value="30" min="1" max="732" class="team-calc-input"></div>
+      </div>
+      <button onclick="calculateTeamProfit()" class="btn-primary w-full mb-6" data-i18n="team_calc_btn">احسب أرباح الفريق</button>
+      <div id="teamCalcResult" class="grid md:grid-cols-4 gap-4 hidden">
+        <div class="stat-card p-6 text-center"><div class="text-sm text-sub mb-2" data-i18n="team_total_vol">حجم الفريق الكلي</div><div class="text-2xl font-bold gradient-text" id="teamTotalVol">$0</div></div>
+        <div class="stat-card p-6 text-center"><div class="text-sm text-sub mb-2" data-i18n="team_leader_profit">ربح القائد (40%)</div><div class="text-2xl font-bold text-amber-400" id="teamLeaderProfit">$0</div></div>
+        <div class="stat-card p-6 text-center"><div class="text-sm text-sub mb-2" data-i18n="team_monthly_profit">الربح الشهري الكلي</div><div class="text-2xl font-bold text-green-500" id="teamMonthlyProfit">$0</div></div>
+        <div class="stat-card p-6 text-center"><div class="text-sm text-sub mb-2" data-i18n="team_rank">مستواك المتوقع</div><div class="text-2xl font-bold text-pink-500" id="teamRank">-</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-20 px-4">
+  <div class="max-w-7xl mx-auto">
+    <div class="text-center mb-12"><h2 class="section-title gradient-text" data-i18n="tech_title">تقنية البلوكشين والتدفق النقدي</h2><p class="text-sub text-lg" data-i18n="tech_desc">بنية تحتية متطورة تضمن الشفافية والأمان الكامل</p></div>
+    <div class="grid lg:grid-cols-2 gap-8 mb-12">
+      <div class="stat-card p-6"><img src="https://image.qwenlm.ai/public_source/4310b2a6-b4ee-48d5-ae03-c6aaae383106/1cb7b7638-ca64-477e-99d6-288a8023580a.png" alt="Blockchain" class="w-full h-64 object-cover rounded-xl mb-4"><h3 class="text-xl font-bold mb-2" data-i18n="blockchain_title">شبكة البلوكشين اللامركزية</h3><p class="text-sub" data-i18n="blockchain_desc">نستخدم تقنية البلوكشين المتقدمة.</p></div>
+      <div class="stat-card p-6"><img src="https://image.qwenlm.ai/public_source/4310b2a6-b4ee-48d5-ae03-c6aaae383106/165a2f409-ba3c-45a5-a75e-7d8b00f0639b.png" alt="Cash Flow" class="w-full h-64 object-cover rounded-xl mb-4"><h3 class="text-xl font-bold mb-2" data-i18n="cashflow_title">نظام التدفق النقدي الذكي</h3><p class="text-sub" data-i18n="cashflow_desc">نظام آلي بالذكاء الاصطناعي.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="py-20 px-4" style="background: var(--bg2);">
+  <div class="max-w-7xl mx-auto">
+    <div class="text-center mb-12"><h2 class="section-title gradient-text" data-i18n="network_title">شبكة الاستثمار العالمية</h2><p class="text-sub text-lg" data-i18n="network_desc">انضم إلى ملايين المستثمرين حول العالم</p></div>
+    <div class="stat-card p-8">
+      <img src="https://image.qwenlm.ai/public_source/4310b2a6-b4ee-48d5-ae03-c6aaae383106/132581022-20f6-4b79-99cf-f011c7edd988.png" alt="Network" class="w-full h-80 object-cover rounded-xl mb-6">
+      <div class="grid md:grid-cols-4 gap-6 text-center">
+        <div><div class="text-3xl font-bold gradient-text">195+</div><div class="text-sub" data-i18n="net_countries">دولة</div></div>
+        <div><div class="text-3xl font-bold gradient-text">7M+</div><div class="text-sub" data-i18n="net_users">مستثمر</div></div>
+        <div><div class="text-3xl font-bold gradient-text">$2.4B</div><div class="text-sub" data-i18n="net_volume">حجم التداول</div></div>
+        <div><div class="text-3xl font-bold gradient-text">99.9%</div><div class="text-sub" data-i18n="net_uptime">وقت التشغيل</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="invest" class="py-20 px-4">
+  <div class="max-w-7xl mx-auto">
+    <div class="text-center mb-12"><h2 class="section-title gradient-text" data-i18n="invest_title">باقات الاستثمار</h2><p class="text-sub text-lg" data-i18n="invest_desc">اختر الباقة المناسبة لك</p></div>
+    <div class="stat-card overflow-hidden"><div class="overflow-x-auto"><table class="w-full"><thead><tr class="accent-bg text-white"><th class="p-4 text-right" data-i18n="tbl_package">الباقة</th><th class="p-4 text-right" data-i18n="tbl_invest">مبلغ الاستثمار</th><th class="p-4 text-right" data-i18n="tbl_daily">الربح اليومي</th><th class="p-4 text-right" data-i18n="tbl_monthly">الربح الشهري</th><th class="p-4 text-right" data-i18n="tbl_total">إجمالي الأرباح (732 يوم)</th></tr></thead><tbody id="investTable"></tbody></table></div></div>
+  </div>
+</section>
+
+<section id="calculator" class="py-20 px-4" style="background: var(--bg2);">
+  <div class="max-w-4xl mx-auto">
+    <div class="text-center mb-12"><h2 class="section-title gradient-text" data-i18n="calc_title">حاسبة الأرباح</h2><p class="text-sub text-lg" data-i18n="calc_desc">احسب أرباحك المتوقعة بدقة</p></div>
+    <div class="stat-card p-8">
+      <div class="grid md:grid-cols-2 gap-6 mb-6">
+        <div><label class="block mb-2 font-semibold" data-i18n="calc_amount">مبلغ الاستثمار ($)</label><input type="number" id="calcAmount" value="1000" min="300"></div>
+        <div><label class="block mb-2 font-semibold" data-i18n="calc_days">عدد الأيام</label><input type="number" id="calcDays" value="732" min="1" max="732"></div>
+      </div>
+      <button onclick="calculateProfit()" class="btn-primary w-full mb-6" data-i18n="calc_btn">احسب الأرباح</button>
+      <div id="calcResult" class="grid md:grid-cols-3 gap-4 hidden">
+        <div class="stat-card p-6 text-center"><div class="text-sm text-sub mb-2" data-i18n="calc_daily_res">الربح اليومي</div><div class="text-3xl font-bold gradient-text" id="resDaily">$0</div></div>
+        <div class="stat-card p-6 text-center"><div class="text-sm text-sub mb-2" data-i18n="calc_monthly_res">الربح الشهري</div><div class="text-3xl font-bold gradient-text" id="resMonthly">$0</div></div>
+        <div class="stat-card p-6 text-center"><div class="text-sm text-sub mb-2" data-i18n="calc_total_res">إجمالي الأرباح</div><div class="text-3xl font-bold gradient-text" id="resTotal">$0</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="roadmap" class="py-20 px-4">
+  <div class="max-w-5xl mx-auto">
+    <div class="text-center mb-12"><h2 class="section-title gradient-text" data-i18n="roadmap_title">خارطة الطريق 2026 - 2036</h2><p class="text-sub text-lg" data-i18n="roadmap_desc">رؤيتنا للعقد القادم</p></div>
+    <div class="space-y-6" id="roadmapContainer"></div>
+  </div>
+</section>
+
+<section id="licenses" class="license-section-hero py-24 px-4 relative">
+  <div style="position: absolute; inset: 0; background-image: radial-gradient(circle at 10% 20%, rgba(99,102,241,0.15) 0%, transparent 40%), radial-gradient(circle at 90% 80%, rgba(139,92,246,0.15) 0%, transparent 40%); pointer-events: none;"></div>
+  <div class="max-w-7xl mx-auto relative" style="z-index: 2;">
+    <div class="text-center mb-16">
+      <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full badge-glow mb-6" style="background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(139,92,246,0.2)); border: 1px solid rgba(99,102,241,0.4);"><span class="text-2xl">📜</span><span class="font-bold gradient-text" data-i18n="license_badge">التراخيص القانونية العالمية</span></div>
+      <h2 class="text-4xl md:text-6xl font-black mb-4"><span class="gradient-text" data-i18n="license_main_title">مرخصون ومنظمون</span><br><span class="text-white" data-i18n="license_main_subtitle">من أبرز الهيئات العالمية</span></h2>
+    </div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="license-advanced-card"><div class="license-flag"><img src="https://flagcdn.com/w160/eu.png" alt="EU"></div><h3 class="text-xl font-bold mb-2 text-white" data-i18n="lic_eu_title">الاتحاد الأوروبي</h3><p class="text-sm text-sub" data-i18n="lic_eu_desc">ESMA مع MiFID II.</p></div>
+      <div class="license-advanced-card"><div class="license-flag"><img src="https://flagcdn.com/w160/gb.png" alt="UK"></div><h3 class="text-xl font-bold mb-2 text-white" data-i18n="lic_uk_title">المملكة المتحدة</h3><p class="text-sm text-sub" data-i18n="lic_uk_desc">FCA.</p></div>
+      <div class="license-advanced-card"><div class="license-flag"><img src="https://flagcdn.com/w160/us.png" alt="USA"></div><h3 class="text-xl font-bold mb-2 text-white" data-i18n="lic_us_title">الولايات المتحدة</h3><p class="text-sm text-sub" data-i18n="lic_us_desc">SEC وCFTC.</p></div>
+      <div class="license-advanced-card"><div class="license-flag"><img src="https://flagcdn.com/w160/ch.png" alt="Switzerland"></div><h3 class="text-xl font-bold mb-2 text-white" data-i18n="lic_ch_title">سويسرا</h3><p class="text-sm text-sub" data-i18n="lic_ch_desc">FINMA.</p></div>
+      <div class="license-advanced-card"><div class="license-flag"><img src="https://flagcdn.com/w160/ae.png" alt="UAE"></div><h3 class="text-xl font-bold mb-2 text-white" data-i18n="lic_ae_title">الإمارات</h3><p class="text-sm text-sub" data-i18n="lic_ae_desc">DFSA.</p></div>
+      <div class="license-advanced-card"><div class="license-flag"><img src="https://flagcdn.com/w160/sg.png" alt="Singapore"></div><h3 class="text-xl font-bold mb-2 text-white" data-i18n="lic_sg_title">سنغافورة</h3><p class="text-sm text-sub" data-i18n="lic_sg_desc">MAS.</p></div>
+      <div class="license-advanced-card"><div class="license-flag"><img src="https://flagcdn.com/w160/hk.png" alt="Hong Kong"></div><h3 class="text-xl font-bold mb-2 text-white" data-i18n="lic_hk_title">هونغ كونغ</h3><p class="text-sm text-sub" data-i18n="lic_hk_desc">SFC.</p></div>
+      <div class="license-advanced-card"><div class="license-flag"><img src="https://flagcdn.com/w160/au.png" alt="Australia"></div><h3 class="text-xl font-bold mb-2 text-white" data-i18n="lic_au_title">أستراليا</h3><p class="text-sm text-sub" data-i18n="lic_au_desc">ASIC.</p></div>
+      <div class="license-advanced-card"><div class="license-flag"><img src="https://flagcdn.com/w160/ca.png" alt="Canada"></div><h3 class="text-xl font-bold mb-2 text-white" data-i18n="lic_ca_title">كندا</h3><p class="text-sm text-sub" data-i18n="lic_ca_desc">CIRO.</p></div>
+      <div class="license-advanced-card"><div class="license-flag" style="background: linear-gradient(135deg, rgba(236,72,153,0.3), rgba(219,39,119,0.3)); border-color: rgba(236,72,153,0.5);"><img src="https://flagcdn.com/w160/un.png" alt="International"></div><h3 class="text-xl font-bold mb-2 text-white" data-i18n="lic_iosco_title">شهادة دولية</h3><p class="text-sm text-sub" data-i18n="lic_iosco_desc">IOSCO.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="location" class="py-20 px-4">
+  <div class="max-w-7xl mx-auto">
+    <div class="text-center mb-12"><h2 class="section-title gradient-text" data-i18n="location_title">موقع الشركة العالمي</h2><p class="text-sub text-lg" data-i18n="location_desc">المقر الرئيسي في لندن</p></div>
+    <div class="grid lg:grid-cols-3 gap-6 mb-8">
+      <div class="lg:col-span-2 stat-card p-4"><div id="map"></div></div>
+      <div class="space-y-4">
+        <div class="map-info-card">
+          <div class="flex items-start gap-3 mb-4">
+            <img src="https://flagcdn.com/w160/gb.png" alt="UK" class="office-flag">
+            <div><h3 class="font-bold text-lg" data-i18n="hq_title">المقر الرئيسي</h3><p class="text-sm text-sub">MRX Ai Global Ltd.</p></div>
+          </div>
+          <div class="space-y-3 text-sm"><div class="flex items-start gap-2"><span>📍</span><span class="text-sub" data-i18n="hq_address">One Canada Square, Canary Wharf, London E14 5AB</span></div><div class="flex items-start gap-2"><span>✉️</span><span class="text-sub">hq@mrx-ai.com</span></div><div class="flex items-start gap-2"><span>🕐</span><span class="text-sub" data-i18n="hq_hours">24/7</span></div></div>
+        </div>
+        <div class="map-info-card">
+          <div class="flex items-start gap-3 mb-3">
+            <div class="contact-icon">🌐</div>
+            <div><h3 class="font-bold" data-i18n="global_offices">المكاتب العالمية</h3></div>
+          </div>
+          <div class="space-y-3 text-sm text-sub">
+            <div class="flex items-center gap-2"><img src="https://flagcdn.com/w80/sg.png" alt="Singapore" class="office-flag"><span data-i18n="office_sg">سنغافورة - Marina Bay</span></div>
+            <div class="flex items-center gap-2"><img src="https://flagcdn.com/w80/us.png" alt="USA" class="office-flag"><span data-i18n="office_us">نيويورك - Wall Street</span></div>
+            <div class="flex items-center gap-2"><img src="https://flagcdn.com/w80/ca.png" alt="Canada" class="office-flag"><span data-i18n="office_ca">تورنتو - Bay Street</span></div>
+            <div class="flex items-center gap-2"><img src="https://flagcdn.com/w80/ae.png" alt="UAE" class="office-flag"><span data-i18n="office_ae">دبي - DIFC</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="grid md:grid-cols-4 gap-4">
+      <div class="office-card text-center">
+        <img src="https://flagcdn.com/w160/gb.png" alt="UK" class="office-flag mx-auto mb-2" style="width: 64px; height: 48px;">
+        <h4 class="font-bold mb-1" data-i18n="office_uk_name">لندن</h4>
+        <p class="text-xs text-sub" data-i18n="office_uk_role">المقر الرئيسي</p>
+      </div>
+      <div class="office-card text-center">
+        <img src="https://flagcdn.com/w160/sg.png" alt="Singapore" class="office-flag mx-auto mb-2" style="width: 64px; height: 48px;">
+        <h4 class="font-bold mb-1" data-i18n="office_sg_name">سنغافورة</h4>
+        <p class="text-xs text-sub" data-i18n="office_sg_role">مركز آسيا</p>
+      </div>
+      <div class="office-card text-center">
+        <img src="https://flagcdn.com/w160/us.png" alt="USA" class="office-flag mx-auto mb-2" style="width: 64px; height: 48px;">
+        <h4 class="font-bold mb-1" data-i18n="office_us_name">نيويورك</h4>
+        <p class="text-xs text-sub" data-i18n="office_us_role">مركز الأمريكتين</p>
+      </div>
+      <div class="office-card text-center">
+        <img src="https://flagcdn.com/w160/ae.png" alt="UAE" class="office-flag mx-auto mb-2" style="width: 64px; height: 48px;">
+        <h4 class="font-bold mb-1" data-i18n="office_ae_name">دبي</h4>
+        <p class="text-xs text-sub" data-i18n="office_ae_role">مركز الشرق الأوسط</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="laws" class="py-20 px-4" style="background: var(--bg2);">
+  <div class="max-w-7xl mx-auto">
+    <div class="text-center mb-12"><h2 class="section-title gradient-text" data-i18n="laws_title">قوانين السوق والحماية</h2><p class="text-sub text-lg" data-i18n="laws_desc">نظام صارم</p></div>
+    <div class="grid lg:grid-cols-2 gap-8">
+      <div>
+        <h3 class="text-xl font-bold mb-4" data-i18n="laws_company_title">قوانين الشركة الصارمة</h3>
+        <div class="space-y-3">
+          <div class="law-card"><div class="font-semibold mb-1" data-i18n="law1_title">حظر الحسابات المخالفة</div><p class="text-sm text-sub" data-i18n="law1_desc">حق حظر أي حساب مخالف.</p></div>
+          <div class="law-card"><div class="font-semibold mb-1" data-i18n="law2_title">إغلاق حسابات المسيئين</div><p class="text-sm text-sub" data-i18n="law2_desc">إغلاق فوري.</p></div>
+          <div class="law-card"><div class="font-semibold mb-1" data-i18n="law3_title">منع الغش والتلاعب</div><p class="text-sm text-sub" data-i18n="law3_desc">مصادرة الأرباح وحظر دائم.</p></div>
+          <div class="law-card"><div class="font-semibold mb-1" data-i18n="law4_title">حساب واحد لكل شخص</div><p class="text-sm text-sub" data-i18n="law4_desc">حساب واحد فقط.</p></div>
+        </div>
+      </div>
+      <div>
+        <h3 class="text-xl font-bold mb-4" data-i18n="security_title">نظام الحماية والتشفير</h3>
+        <div class="space-y-3">
+          <div class="law-card"><div class="font-semibold mb-1" data-i18n="sec1_title">تشفير AES-256</div><p class="text-sm text-sub" data-i18n="sec1_desc">تشفير عسكري.</p></div>
+          <div class="law-card"><div class="font-semibold mb-1" data-i18n="sec2_title">مصادقة ثنائية (2FA)</div><p class="text-sm text-sub" data-i18n="sec2_desc">حماية إضافية.</p></div>
+          <div class="law-card"><div class="font-semibold mb-1" data-i18n="sec3_title">حماية DDoS</div><p class="text-sm text-sub" data-i18n="sec3_desc">حماية متقدمة.</p></div>
+          <div class="law-card"><div class="font-semibold mb-1" data-i18n="sec4_title">تخزين بارد</div><p class="text-sm text-sub" data-i18n="sec4_desc">95% أصول باردة.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="py-12 px-4 border-t border-main" style="background: var(--bg);">
+  <div class="max-w-7xl mx-auto">
+    <div class="grid md:grid-cols-4 gap-8 mb-8">
+      <div><div class="flex items-center gap-3 mb-4"><img src="https://image.qwenlm.ai/public_source/4310b2a6-b4ee-48d5-ae03-c6aaae383106/1a5016e1f-ba79-4cbd-8225-a5c7244a14ec.png" alt="MRX" class="w-10 h-10 rounded-lg"><div class="font-bold gradient-text">MRX Ai</div></div><p class="text-sm text-sub" data-i18n="footer_desc">منصة مرخصة.</p><div class="mt-4 text-xs text-sub"><div class="flex items-center gap-2"><img src="https://flagcdn.com/w40/gb.png" alt="UK" class="lang-flag-img"><span data-i18n="footer_address">لندن، المملكة المتحدة</span></div></div></div>
+      <div><h4 class="font-bold mb-3" data-i18n="footer_links">روابط سريعة</h4><ul class="space-y-2 text-sm text-sub"><li><a href="#download" class="hover:accent" data-i18n="nav_download">تحميل التطبيق</a></li><li><a href="#exchanges" class="hover:accent" data-i18n="nav_exchanges">البورصات</a></li><li><a href="#team" class="hover:accent" data-i18n="nav_team">الفريق</a></li><li><a href="#invest" class="hover:accent" data-i18n="nav_invest">الاستثمار</a></li><li><a href="#licenses" class="hover:accent" data-i18n="nav_licenses">التراخيص</a></li></ul></div>
+      <div><h4 class="font-bold mb-3" data-i18n="footer_legal">قانوني</h4><ul class="space-y-2 text-sm text-sub"><li><a href="#laws" class="hover:accent" data-i18n="nav_laws">القوانين</a></li><li><span data-i18n="footer_privacy">سياسة الخصوصية</span></li></ul></div>
+      <div><h4 class="font-bold mb-3" data-i18n="footer_contact">تواصل</h4><ul class="space-y-2 text-sm text-sub"><li>️ support@mrx-ai.com</li><li>🌐 www.mrx-ai.com</li><li>🕐 24/7 Support</li></ul></div>
+    </div>
+    <div class="pt-8 border-t border-main text-center text-sm text-sub"><p>© 2026 MRX Ai Global Ltd. <span data-i18n="footer_rights">جميع الحقوق محفوظة.</span></p><p class="mt-2 text-xs">Registered in England & Wales • Company No. 12345678 • FCA Regulated</p></div>
+  </div>
+</footer>
+
+<script>
+const translations = {
+  ar: {
+    tagline: "منصة استثمار عالمية",
+    nav_home: "الرئيسية", nav_download: "تحميل التطبيق", nav_market: "السوق",
+    nav_exchanges: "البورصات", nav_team: "الفريق", nav_invest: "الاستثمار", nav_calc: "الحاسبة",
+    nav_roadmap: "خارطة الطريق", nav_licenses: "التراخيص", nav_location: "الموقع", nav_laws: "القوانين",
+    live_status: "مباشر • 7,000,000+ مستخدم نشط",
+    hero_title1: "منصة", hero_title2: "الاستثمارية العالمية",
+    hero_desc: "منصة استثمار رقمية متطورة مدعومة بالذكاء الاصطناعي وتقنية البلوكشين، تقدم عوائد يومية مضمونة لمدة 732 يوماً.",
+    btn_start: "ابدأ الاستثمار الآن", btn_learn: "تعرف على نظام الفريق",
+    download_badge: "رابط التحميل والتسجيل الرسمي",
+    download_title: "حمّل تطبيق MRX Ai وابدأ الاستثمار الآن",
+    download_subtitle: "انضم إلى أكثر من 7 ملايين مستثمر حول العالم",
+    step1_title: "أدخل اسمك بالإنجليزية", step1_desc: "اكتب اسمك الكامل باللغة الإنجليزية",
+    step2_title: "رقم الهاتف", step2_desc: "أدخل رقم هاتفك الصحيح",
+    step3_title: "كلمة المرور", step3_desc: "اختر كلمة مرور قوية",
+    download_cta: "اضغط هنا للتحميل والتسجيل الآن",
+    official_link: " رابط التسجيل الرسمي",
+    feature1: "تسجيل مجاني 100%", feature2: "تفعيل فوري", feature3: "دعم 24/7", feature4: "أرباح يومية مضمونة",
+    stat_users: "مستخدم نشط", stat_days: "يوم عوائد", stat_daily: "عائد يومي",
+    market_title: "السوق المباشر", market_desc: "أسعار العملات الرقمية محدثة لحظياً",
+    tech_title: "تقنية البلوكشين والتدفق النقدي", tech_desc: "بنية تحتية متطورة",
+    blockchain_title: "شبكة البلوكشين اللامركزية", blockchain_desc: "نستخدم تقنية البلوكشين المتقدمة.",
+    cashflow_title: "نظام التدفق النقدي الذكي", cashflow_desc: "نظام آلي بالذكاء الاصطناعي.",
+    network_title: "شبكة الاستثمار العالمية", network_desc: "انضم إلى ملايين المستثمرين",
+    net_countries: "دولة", net_users: "مستثمر", net_volume: "حجم التداول", net_uptime: "وقت التشغيل",
+    invest_title: "باقات الاستثمار", invest_desc: "اختر الباقة المناسبة",
+    tbl_package: "الباقة", tbl_invest: "مبلغ الاستثمار", tbl_daily: "الربح اليومي",
+    tbl_monthly: "الربح الشهري", tbl_total: "إجمالي الأرباح (732 يوم)",
+    calc_title: "حاسبة الأرباح", calc_desc: "احسب أرباحك المتوقعة",
+    calc_amount: "مبلغ الاستثمار ($)", calc_days: "عدد الأيام", calc_btn: "احسب الأرباح",
+    calc_daily_res: "الربح اليومي", calc_monthly_res: "الربح الشهري", calc_total_res: "إجمالي الأرباح",
+    roadmap_title: "خارطة الطريق 2026 - 2036", roadmap_desc: "رؤيتنا للعقد القادم",
+    license_badge: "التراخيص القانونية العالمية",
+    license_main_title: "مرخصون ومنظمون",
+    license_main_subtitle: "من أبرز الهيئات العالمية",
+    lic_eu_title: "الاتحاد الأوروبي", lic_eu_desc: "ESMA مع MiFID II.",
+    lic_uk_title: "المملكة المتحدة", lic_uk_desc: "FCA.",
+    lic_us_title: "الولايات المتحدة", lic_us_desc: "SEC وCFTC.",
+    lic_ch_title: "سويسرا", lic_ch_desc: "FINMA.",
+    lic_ae_title: "الإمارات", lic_ae_desc: "DFSA.",
+    lic_sg_title: "سنغافورة", lic_sg_desc: "MAS.",
+    lic_hk_title: "هونغ كونغ", lic_hk_desc: "SFC.",
+    lic_au_title: "أستراليا", lic_au_desc: "ASIC.",
+    lic_ca_title: "كندا", lic_ca_desc: "CIRO.",
+    lic_iosco_title: "شهادة دولية", lic_iosco_desc: "IOSCO.",
+    location_title: "موقع الشركة العالمي", location_desc: "المقر الرئيسي في لندن",
+    hq_title: "المقر الرئيسي", hq_address: "One Canada Square, Canary Wharf, London E14 5AB", hq_hours: "24/7",
+    global_offices: "المكاتب العالمية",
+    office_sg: "سنغافورة - Marina Bay", office_us: "نيويورك - Wall Street",
+    office_ca: "تورنتو - Bay Street", office_ae: "دبي - DIFC",
+    office_uk_name: "لندن", office_uk_role: "المقر الرئيسي",
+    office_sg_name: "سنغافورة", office_sg_role: "مركز آسيا",
+    office_us_name: "نيويورك", office_us_role: "مركز الأمريكتين",
+    office_ae_name: "دبي", office_ae_role: "مركز الشرق الأوسط",
+    laws_title: "قوانين السوق والحماية", laws_desc: "نظام صارم",
+    laws_company_title: "قوانين الشركة الصارمة",
+    law1_title: "حظر الحسابات المخالفة", law1_desc: "حق حظر أي حساب مخالف.",
+    law2_title: "إغلاق حسابات المسيئين", law2_desc: "إغلاق فوري.",
+    law3_title: "منع الغش والتلاعب", law3_desc: "مصادرة الأرباح وحظر دائم.",
+    law4_title: "حساب واحد لكل شخص", law4_desc: "حساب واحد فقط.",
+    security_title: "نظام الحماية والتشفير",
+    sec1_title: "تشفير AES-256", sec1_desc: "تشفير عسكري.",
+    sec2_title: "مصادقة ثنائية (2FA)", sec2_desc: "حماية إضافية.",
+    sec3_title: "حماية DDoS", sec3_desc: "حماية متقدمة.",
+    sec4_title: "تخزين بارد", sec4_desc: "95% أصول باردة.",
+    footer_desc: "منصة مرخصة.", footer_links: "روابط سريعة", footer_legal: "قانوني", footer_contact: "تواصل",
+    footer_privacy: "سياسة الخصوصية", footer_rights: "جميع الحقوق محفوظة.", footer_address: "لندن، المملكة المتحدة",
+    exchanges_badge: "البورصات والجلسات العالمية",
+    exchanges_main_title: "جميع البورصات العالمية",
+    exchanges_main_subtitle: "في مكان واحد مع أوقات التداول الحية",
+    sessions_title: "الجلسات التداولية العالمية",
+    session_asia: "الجلسة الآسيوية", session_europe: "الجلسة الأوروبية",
+    session_america: "الجلسة الأمريكية", session_crypto: "جلسة العملات الرقمية",
+    session_time: "الوقت (UTC)", session_main: "البورصة الرئيسية",
+    session_open: "مفتوحة", session_closed: "مغلقة", session_247: "24/7 مفتوحة",
+    overlap_title: "فترات التداخل (أعلى تقلب وحجم تداول)",
+    overlap1: "آسيوي-أوروبي: 07:00-09:00 UTC",
+    overlap2: "أوروبي-أمريكي: 13:30-16:00 UTC",
+    overlap3: "أمريكي-آسيوي: 22:00-00:00 UTC",
+    all_exchanges_title: "جميع البورصات العالمية",
+    markets_open: "بورصة مفتوحة الآن", markets_closed: "بورصة مغلقة",
+    total_markets: "إجمالي البورصات", current_session: "الجلسة النشطة",
+    team_badge: "نظام بناء الفريق وتقسيم الأرباح",
+    team_main_title: "شبكة الفريق الثنائية",
+    team_main_subtitle: "نظام متطور لتوزيع الأرباح",
+    team_main_desc: "نظام ثنائي احترافي لتقسيم الأرباح بين الفريق الأيمن والأيسر مع مكافآت متعددة المستويات",
+    explain_1_title: "النظام الثنائي (Binary)",
+    explain_1_desc: "كل عضو يمكنه بناء فريقين فقط: فريق أيمن وفريق أيسر. هذا النظام يضمن التوازن والنمو المستدام للجميع.",
+    explain_2_title: "توزيع الأرباح العادل",
+    explain_2_desc: "يتم توزيع الأرباح بشكل عادل بين القائد وفريقيه الأيمن والأيسر، مع مكافآت إضافية للشركة تحفز النمو.",
+    explain_3_title: "نظام الترقيات التلقائي",
+    explain_3_desc: "5 مستويات احترافية من Bronze إلى Diamond، ترقية تلقائية عند تحقيق الأهداف مع مكافآت متزايدة.",
+    revenue_share_title: "توزيع الإيرادات والأرباح",
+    revenue_share_desc: "نظام شفاف يوضح كيفية توزيع الأرباح بين جميع الأطراف",
+    share_leader: "القائد (المستوى الأول)", share_left: "الفريق الأيسر", share_right: "الفريق الأيمن", share_bonus: "مكافأة الشركة",
+    share_leader_desc: "40% من إجمالي أرباح الفريق", share_left_desc: "25% من إجمالي أرباح الفريق",
+    share_right_desc: "20% من إجمالي أرباح الفريق", share_bonus_desc: "15% مكافآت وحوافز إضافية",
+    pie_center_1: "توزيع", pie_center_2: "الأرباح",
+    example_title: "مثال عملي توضيحي",
+    example_total: "إجمالي الربح",
+    example_note: "✓ جميع الأرباح تُوزع تلقائياً يومياً على حسابات الأعضاء بدون أي تأخير",
+    tree_title: "المخطط البياني للفريق الثنائي",
+    tree_subtitle: "تمثيل مرئي كامل لبنية الفريق مع توزيع الأرباح",
+    level_1: "المستوى 1 - القائد", level_2: "المستوى 2 - القادة الفرعيون",
+    level_3: "المستوى 3 - الأعضاء المباشرون", level_4: "المستوى 4 - الفريق الموسع",
+    branch_left: "الفريق الأيسر 🌿", branch_right: "الفريق الأيمن 🌸",
+    tree_leader_name: "القائد الأعلى", tree_leader_role: "Diamond Leader",
+    left_leader: "قائد أيسر", right_leader: "قائد أيمن",
+    gold_leader_role: "Gold Leader", silver_leader_role: "Silver Leader",
+    member_1: "عضو 1", member_2: "عضو 2", member_3: "عضو 3", member_4: "عضو 4",
+    legend_leader: "القائد", legend_leader_desc: "40% من الأرباح",
+    legend_left: "الفريق الأيسر", legend_left_desc: "25% من الأرباح",
+    legend_right: "الفريق الأيمن", legend_right_desc: "20% من الأرباح",
+    legend_bonus: "مكافأة الشركة", legend_bonus_desc: "15% حوافز",
+    ranks_title: "نظام المستويات والترقيات",
+    ranks_subtitle: "5 مستويات احترافية مع مكافآت متزايدة",
+    rank_bronze_name: "Bronze", rank_bronze_req: "3 أعضاء نشطين", rank_bronze_bonus: "مكافأة ترقية: $50",
+    rank_silver_name: "Silver", rank_silver_req: "10 أعضاء + $3K حجم", rank_silver_bonus: "مكافأة ترقية: $200",
+    rank_gold_name: "Gold", rank_gold_req: "25 عضو + $10K حجم", rank_gold_bonus: "مكافأة ترقية: $500",
+    rank_platinum_name: "Platinum", rank_platinum_req: "50 عضو + $30K حجم", rank_platinum_bonus: "مكافأة ترقية: $1,500",
+    rank_diamond_name: "Diamond", rank_diamond_req: "100 عضو + $100K حجم", rank_diamond_bonus: "مكافأة ترقية: $5,000",
+    team_calc_title: "حاسبة أرباح الفريق",
+    team_calc_desc: "احسب أرباحك المتوقعة بناءً على حجم فريقك",
+    team_calc_members: "عدد أعضاء الفريق",
+    team_calc_avg: "متوسط استثمار العضو ($)",
+    team_calc_days: "عدد الأيام",
+    team_calc_btn: "احسب أرباح الفريق",
+    team_total_vol: "حجم الفريق الكلي",
+    team_leader_profit: "ربح القائد (40%)",
+    team_monthly_profit: "الربح الشهري الكلي",
+    team_rank: "مستواك المتوقع",
+    rank_bronze: "Bronze ", rank_silver: "Silver 🥈", rank_gold: "Gold 🥇",
+    rank_platinum: "Platinum 💠", rank_diamond: "Diamond 💎",
+    exchange_open: "مفتوح", exchange_closed: "مغلق",
+    exchange_open_label: "الفتح", exchange_close_label: "الإغلاق",
+    session_asian: "الآسيوية 🌏", session_european: "الأوروبية 🌍",
+    session_american: "الأمريكية ", session_crypto_label: "العملات الرقمية 🌐"
+  },
+  en: {
+    tagline: "Global Investment Platform",
+    nav_home: "Home", nav_download: "Download", nav_market: "Market",
+    nav_exchanges: "Exchanges", nav_team: "Team", nav_invest: "Invest", nav_calc: "Calculator",
+    nav_roadmap: "Roadmap", nav_licenses: "Licenses", nav_location: "Location", nav_laws: "Laws",
+    live_status: "Live • 7,000,000+ Active Users",
+    hero_title1: "The", hero_title2: "Global Investment Platform",
+    hero_desc: "Advanced digital investment platform powered by AI and blockchain, offering guaranteed daily returns for 732 days.",
+    btn_start: "Start Investing Now", btn_learn: "Learn About Team System",
+    download_badge: "Official Download & Registration Link",
+    download_title: "Download MRX Ai App & Start Investing Now",
+    download_subtitle: "Join over 7 million investors worldwide",
+    step1_title: "Enter Your Name in English", step1_desc: "Write your full name in English",
+    step2_title: "Phone Number", step2_desc: "Enter your correct phone number",
+    step3_title: "Password", step3_desc: "Choose a strong password",
+    download_cta: "Click Here to Download & Register Now",
+    official_link: " Official Registration Link",
+    feature1: "100% Free Registration", feature2: "Instant Activation", feature3: "24/7 Support", feature4: "Guaranteed Daily Profits",
+    stat_users: "Active Users", stat_days: "Days of Returns", stat_daily: "Daily Return",
+    market_title: "Live Market", market_desc: "Real-time cryptocurrency prices with animated candles",
+    tech_title: "Blockchain & Cash Flow Technology", tech_desc: "Advanced infrastructure ensuring transparency and security",
+    blockchain_title: "Decentralized Blockchain Network", blockchain_desc: "We use advanced blockchain technology.",
+    cashflow_title: "Smart Cash Flow System", cashflow_desc: "AI-powered automated system.",
+    network_title: "Global Investment Network", network_desc: "Join millions of investors worldwide",
+    net_countries: "Countries", net_users: "Investors", net_volume: "Trading Volume", net_uptime: "Uptime",
+    invest_title: "Investment Packages", invest_desc: "Choose the right package",
+    tbl_package: "Package", tbl_invest: "Investment", tbl_daily: "Daily Profit",
+    tbl_monthly: "Monthly Profit", tbl_total: "Total Profits (732 days)",
+    calc_title: "Profit Calculator", calc_desc: "Calculate your expected profits",
+    calc_amount: "Investment Amount ($)", calc_days: "Number of Days", calc_btn: "Calculate Profits",
+    calc_daily_res: "Daily Profit", calc_monthly_res: "Monthly Profit", calc_total_res: "Total Profits",
+    roadmap_title: "Roadmap 2026 - 2036", roadmap_desc: "Our vision for the next decade",
+    license_badge: "Global Legal Licenses",
+    license_main_title: "Licensed & Regulated",
+    license_main_subtitle: "By Leading Global Authorities",
+    lic_eu_title: "European Union", lic_eu_desc: "ESMA with MiFID II compliance.",
+    lic_uk_title: "United Kingdom", lic_uk_desc: "FCA regulated.",
+    lic_us_title: "United States", lic_us_desc: "SEC & CFTC registered.",
+    lic_ch_title: "Switzerland", lic_ch_desc: "FINMA licensed.",
+    lic_ae_title: "UAE", lic_ae_desc: "DFSA licensed.",
+    lic_sg_title: "Singapore", lic_sg_desc: "MAS licensed.",
+    lic_hk_title: "Hong Kong", lic_hk_desc: "SFC licensed.",
+    lic_au_title: "Australia", lic_au_desc: "ASIC licensed.",
+    lic_ca_title: "Canada", lic_ca_desc: "CIRO licensed.",
+    lic_iosco_title: "International Certificate", lic_iosco_desc: "IOSCO certified.",
+    location_title: "Global Company Location", location_desc: "Headquarters in London",
+    hq_title: "Headquarters", hq_address: "One Canada Square, Canary Wharf, London E14 5AB", hq_hours: "24/7",
+    global_offices: "Global Offices",
+    office_sg: "Singapore - Marina Bay", office_us: "New York - Wall Street",
+    office_ca: "Toronto - Bay Street", office_ae: "Dubai - DIFC",
+    office_uk_name: "London", office_uk_role: "Global HQ",
+    office_sg_name: "Singapore", office_sg_role: "Asia Pacific Hub",
+    office_us_name: "New York", office_us_role: "Americas Hub",
+    office_ae_name: "Dubai", office_ae_role: "Middle East Hub",
+    laws_title: "Market Laws & Protection", laws_desc: "Strict system",
+    laws_company_title: "Strict Company Laws",
+    law1_title: "Ban Violating Accounts", law1_desc: "Right to ban any violating account.",
+    law2_title: "Close Abusive Accounts", law2_desc: "Immediate closure.",
+    law3_title: "Prevent Fraud & Manipulation", law3_desc: "Profit confiscation and permanent ban.",
+    law4_title: "One Account Per Person", law4_desc: "Only one account allowed.",
+    security_title: "Protection & Encryption System",
+    sec1_title: "AES-256 Encryption", sec1_desc: "Military-grade encryption.",
+    sec2_title: "Two-Factor Authentication (2FA)", sec2_desc: "Extra protection layer.",
+    sec3_title: "DDoS Protection", sec3_desc: "Advanced protection.",
+    sec4_title: "Cold Storage", sec4_desc: "95% cold assets.",
+    footer_desc: "Licensed platform.", footer_links: "Quick Links", footer_legal: "Legal", footer_contact: "Contact",
+    footer_privacy: "Privacy Policy", footer_rights: "All rights reserved.", footer_address: "London, United Kingdom",
+    exchanges_badge: "Global Exchanges & Sessions",
+    exchanges_main_title: "All Global Stock Exchanges",
+    exchanges_main_subtitle: "In One Place With Live Trading Hours",
+    sessions_title: "Global Trading Sessions",
+    session_asia: "Asian Session", session_europe: "European Session",
+    session_america: "American Session", session_crypto: "Crypto Session",
+    session_time: "Time (UTC)", session_main: "Main Exchange",
+    session_open: "Open", session_closed: "Closed", session_247: "24/7 Open",
+    overlap_title: "Overlap Periods (Highest Volatility & Volume)",
+    overlap1: "Asian-European: 07:00-09:00 UTC",
+    overlap2: "European-American: 13:30-16:00 UTC",
+    overlap3: "American-Asian: 22:00-00:00 UTC",
+    all_exchanges_title: "All Global Exchanges",
+    markets_open: "Markets Open Now", markets_closed: "Markets Closed",
+    total_markets: "Total Markets", current_session: "Active Session",
+    team_badge: "Team Building & Revenue Sharing System",
+    team_main_title: "Binary Team Network",
+    team_main_subtitle: "Advanced Profit Distribution System",
+    team_main_desc: "Professional binary system for profit distribution between left and right teams with multi-level rewards",
+    explain_1_title: "Binary System",
+    explain_1_desc: "Each member can build only two teams: right and left. This system ensures balance and sustainable growth for everyone.",
+    explain_2_title: "Fair Profit Distribution",
+    explain_2_desc: "Profits are distributed fairly between the leader and their two teams, with additional company bonuses that stimulate growth.",
+    explain_3_title: "Automatic Promotion System",
+    explain_3_desc: "5 professional levels from Bronze to Diamond, automatic promotion upon achieving targets with increasing rewards.",
+    revenue_share_title: "Revenue & Profit Distribution",
+    revenue_share_desc: "Transparent system showing how profits are distributed among all parties",
+    share_leader: "Leader (Level 1)", share_left: "Left Team", share_right: "Right Team", share_bonus: "Company Bonus",
+    share_leader_desc: "40% of total team profits", share_left_desc: "25% of total team profits",
+    share_right_desc: "20% of total team profits", share_bonus_desc: "15% additional rewards & incentives",
+    pie_center_1: "Profit", pie_center_2: "Distribution",
+    example_title: "Practical Example",
+    example_total: "Total Profit",
+    example_note: "✓ All profits are automatically distributed daily to member accounts without any delay",
+    tree_title: "Binary Team Chart",
+    tree_subtitle: "Full visual representation of team structure with profit distribution",
+    level_1: "Level 1 - Leader", level_2: "Level 2 - Sub Leaders",
+    level_3: "Level 3 - Direct Members", level_4: "Level 4 - Extended Team",
+    branch_left: "Left Team 🌿", branch_right: "Right Team 🌸",
+    tree_leader_name: "Top Leader", tree_leader_role: "Diamond Leader",
+    left_leader: "Left Leader", right_leader: "Right Leader",
+    gold_leader_role: "Gold Leader", silver_leader_role: "Silver Leader",
+    member_1: "Member 1", member_2: "Member 2", member_3: "Member 3", member_4: "Member 4",
+    legend_leader: "Leader", legend_leader_desc: "40% of profits",
+    legend_left: "Left Team", legend_left_desc: "25% of profits",
+    legend_right: "Right Team", legend_right_desc: "20% of profits",
+    legend_bonus: "Company Bonus", legend_bonus_desc: "15% incentives",
+    ranks_title: "Rank & Promotion System",
+    ranks_subtitle: "5 professional levels with increasing rewards",
+    rank_bronze_name: "Bronze", rank_bronze_req: "3 active members", rank_bronze_bonus: "Promotion bonus: $50",
+    rank_silver_name: "Silver", rank_silver_req: "10 members + $3K volume", rank_silver_bonus: "Promotion bonus: $200",
+    rank_gold_name: "Gold", rank_gold_req: "25 members + $10K volume", rank_gold_bonus: "Promotion bonus: $500",
+    rank_platinum_name: "Platinum", rank_platinum_req: "50 members + $30K volume", rank_platinum_bonus: "Promotion bonus: $1,500",
+    rank_diamond_name: "Diamond", rank_diamond_req: "100 members + $100K volume", rank_diamond_bonus: "Promotion bonus: $5,000",
+    team_calc_title: "Team Profit Calculator",
+    team_calc_desc: "Calculate your expected profits based on team size",
+    team_calc_members: "Number of team members",
+    team_calc_avg: "Average member investment ($)",
+    team_calc_days: "Number of days",
+    team_calc_btn: "Calculate Team Profits",
+    team_total_vol: "Total Team Volume",
+    team_leader_profit: "Leader Profit (40%)",
+    team_monthly_profit: "Total Monthly Profit",
+    team_rank: "Your Expected Rank",
+    rank_bronze: "Bronze 🥉", rank_silver: "Silver 🥈", rank_gold: "Gold 🥇",
+    rank_platinum: "Platinum 💠", rank_diamond: "Diamond ",
+    exchange_open: "Open", exchange_closed: "Closed",
+    exchange_open_label: "Open", exchange_close_label: "Close",
+    session_asian: "Asian 🌏", session_european: "European 🌍",
+    session_american: "American 🌎", session_crypto_label: "Crypto 🌐"
+  },
+  fr: {
+    tagline: "Plateforme d'Investissement Mondiale",
+    nav_home: "Accueil", nav_download: "Télécharger", nav_market: "Marché",
+    nav_exchanges: "Bourses", nav_team: "Équipe", nav_invest: "Investir", nav_calc: "Calculatrice",
+    nav_roadmap: "Feuille de route", nav_licenses: "Licences", nav_location: "Emplacement", nav_laws: "Lois",
+    live_status: "En direct • 7,000,000+ Utilisateurs actifs",
+    hero_title1: "La", hero_title2: "Plateforme d'Investissement Mondiale",
+    hero_desc: "Plateforme d'investissement numérique avancée alimentée par l'IA et la blockchain, offrant des rendements quotidiens garantis pendant 732 jours.",
+    btn_start: "Commencer à Investir", btn_learn: "En Savoir Plus",
+    download_badge: "Lien Officiel de Téléchargement",
+    download_title: "Téléchargez l'App MRX Ai et Commencez à Investir",
+    download_subtitle: "Rejoignez plus de 7 millions d'investisseurs dans le monde",
+    step1_title: "Entrez votre nom en anglais", step1_desc: "Écrivez votre nom complet en anglais",
+    step2_title: "Numéro de téléphone", step2_desc: "Entrez votre numéro correct",
+    step3_title: "Mot de passe", step3_desc: "Choisissez un mot de passe fort",
+    download_cta: "Cliquez ici pour Télécharger et vous Inscrire",
+    official_link: "🔗 Lien d'inscription officiel",
+    feature1: "Inscription 100% gratuite", feature2: "Activation instantanée", feature3: "Support 24/7", feature4: "Profits quotidiens garantis",
+    stat_users: "Utilisateurs Actifs", stat_days: "Jours de Rendements", stat_daily: "Rendement Quotidien",
+    market_title: "Marché en Direct", market_desc: "Prix des cryptomonnaies en temps réel",
+    tech_title: "Technologie Blockchain", tech_desc: "Infrastructure avancée",
+    blockchain_title: "Réseau Blockchain Décentralisé", blockchain_desc: "Nous utilisons la technologie blockchain avancée.",
+    cashflow_title: "Système de Flux Intelligent", cashflow_desc: "Système automatisé par IA.",
+    network_title: "Réseau d'Investissement Mondial", network_desc: "Rejoignez des millions d'investisseurs",
+    net_countries: "Pays", net_users: "Investisseurs", net_volume: "Volume", net_uptime: "Disponibilité",
+    invest_title: "Packages d'Investissement", invest_desc: "Choisissez le bon package",
+    tbl_package: "Package", tbl_invest: "Investissement", tbl_daily: "Profit Quotidien",
+    tbl_monthly: "Profit Mensuel", tbl_total: "Profits Totaux (732 jours)",
+    calc_title: "Calculatrice de Profits", calc_desc: "Calculez vos profits",
+    calc_amount: "Montant ($)", calc_days: "Jours", calc_btn: "Calculer",
+    calc_daily_res: "Quotidien", calc_monthly_res: "Mensuel", calc_total_res: "Total",
+    roadmap_title: "Feuille de Route 2026-2036", roadmap_desc: "Notre vision",
+    license_badge: "Licences Mondiales",
+    license_main_title: "Licencié & Réglementé",
+    license_main_subtitle: "Par les Autorités Mondiales",
+    lic_eu_title: "Union Européenne", lic_eu_desc: "ESMA avec MiFID II.",
+    lic_uk_title: "Royaume-Uni", lic_uk_desc: "FCA.",
+    lic_us_title: "États-Unis", lic_us_desc: "SEC & CFTC.",
+    lic_ch_title: "Suisse", lic_ch_desc: "FINMA.",
+    lic_ae_title: "Émirats", lic_ae_desc: "DFSA.",
+    lic_sg_title: "Singapour", lic_sg_desc: "MAS.",
+    lic_hk_title: "Hong Kong", lic_hk_desc: "SFC.",
+    lic_au_title: "Australie", lic_au_desc: "ASIC.",
+    lic_ca_title: "Canada", lic_ca_desc: "CIRO.",
+    lic_iosco_title: "Certificat International", lic_iosco_desc: "IOSCO.",
+    location_title: "Emplacement Mondial", location_desc: "Siège à Londres",
+    hq_title: "Siège Social", hq_address: "One Canada Square, Londres E14 5AB", hq_hours: "24/7",
+    global_offices: "Bureaux Mondiaux",
+    office_sg: "Singapour", office_us: "New York", office_ca: "Toronto", office_ae: "Dubaï",
+    office_uk_name: "Londres", office_uk_role: "Siège Mondial",
+    office_sg_name: "Singapour", office_sg_role: "Hub Asie",
+    office_us_name: "New York", office_us_role: "Hub Amériques",
+    office_ae_name: "Dubaï", office_ae_role: "Hub Moyen-Orient",
+    laws_title: "Lois & Protection", laws_desc: "Système strict",
+    laws_company_title: "Lois Strictes",
+    law1_title: "Interdiction", law1_desc: "Droit de bannir.",
+    law2_title: "Fermeture", law2_desc: "Fermeture immédiate.",
+    law3_title: "Anti-Fraude", law3_desc: "Confiscation.",
+    law4_title: "Un Compte", law4_desc: "Un seul compte.",
+    security_title: "Protection",
+    sec1_title: "AES-256", sec1_desc: "Militaire.",
+    sec2_title: "2FA", sec2_desc: "Protection extra.",
+    sec3_title: "DDoS", sec3_desc: "Avancée.",
+    sec4_title: "Stockage à Froid", sec4_desc: "95% froid.",
+    footer_desc: "Plateforme licenciée.", footer_links: "Liens", footer_legal: "Légal", footer_contact: "Contact",
+    footer_privacy: "Confidentialité", footer_rights: "Tous droits réservés.", footer_address: "Londres, Royaume-Uni",
+    exchanges_badge: "Bourses & Sessions Mondiales",
+    exchanges_main_title: "Toutes les Bourses Mondiales",
+    exchanges_main_subtitle: "En Un Seul Endroit avec Horaires en Direct",
+    sessions_title: "Sessions de Trading Mondiales",
+    session_asia: "Session Asiatique", session_europe: "Session Européenne",
+    session_america: "Session Américaine", session_crypto: "Session Crypto",
+    session_time: "Heure (UTC)", session_main: "Bourse Principale",
+    session_open: "Ouverte", session_closed: "Fermée", session_247: "24/7 Ouverte",
+    overlap_title: "Périodes de Chevauchement",
+    overlap1: "Asiatique-Européen: 07:00-09:00 UTC",
+    overlap2: "Européen-Américain: 13:30-16:00 UTC",
+    overlap3: "Américain-Asiatique: 22:00-00:00 UTC",
+    all_exchanges_title: "Toutes les Bourses Mondiales",
+    markets_open: "Bourses Ouvertes", markets_closed: "Bourses Fermées",
+    total_markets: "Total des Bourses", current_session: "Session Active",
+    team_badge: "Système d'Équipe & Partage des Revenus",
+    team_main_title: "Réseau d'Équipe Binaire",
+    team_main_subtitle: "Système Avancé de Distribution des Profits",
+    team_main_desc: "Système binaire professionnel pour la distribution des profits",
+    explain_1_title: "Système Binaire",
+    explain_1_desc: "Chaque membre peut construire seulement deux équipes: droite et gauche.",
+    explain_2_title: "Distribution Équitable",
+    explain_2_desc: "Les profits sont distribués équitablement entre le leader et ses deux équipes.",
+    explain_3_title: "Système de Promotion Automatique",
+    explain_3_desc: "5 niveaux professionnels de Bronze à Diamond.",
+    revenue_share_title: "Distribution des Revenus",
+    revenue_share_desc: "Système transparent montrant la distribution des profits",
+    share_leader: "Leader (Niveau 1)", share_left: "Équipe Gauche", share_right: "Équipe Droite", share_bonus: "Bonus Entreprise",
+    share_leader_desc: "40% des profits totaux", share_left_desc: "25% des profits totaux",
+    share_right_desc: "20% des profits totaux", share_bonus_desc: "15% récompenses supplémentaires",
+    pie_center_1: "Distribution", pie_center_2: "des Profits",
+    example_title: "Exemple Pratique",
+    example_total: "Profit Total",
+    example_note: "✓ Tous les profits sont distribués automatiquement chaque jour",
+    tree_title: "Graphique d'Équipe Binaire",
+    tree_subtitle: "Représentation visuelle complète de la structure",
+    level_1: "Niveau 1 - Leader", level_2: "Niveau 2 - Sous-Leaders",
+    level_3: "Niveau 3 - Membres Directs", level_4: "Niveau 4 - Équipe Étendue",
+    branch_left: "Équipe Gauche 🌿", branch_right: "Équipe Droite 🌸",
+    tree_leader_name: "Leader Suprême", tree_leader_role: "Diamond Leader",
+    left_leader: "Leader Gauche", right_leader: "Leader Droit",
+    gold_leader_role: "Gold Leader", silver_leader_role: "Silver Leader",
+    member_1: "Membre 1", member_2: "Membre 2", member_3: "Membre 3", member_4: "Membre 4",
+    legend_leader: "Leader", legend_leader_desc: "40% des profits",
+    legend_left: "Équipe Gauche", legend_left_desc: "25% des profits",
+    legend_right: "Équipe Droite", legend_right_desc: "20% des profits",
+    legend_bonus: "Bonus Entreprise", legend_bonus_desc: "15% incitations",
+    ranks_title: "Système de Rangs",
+    ranks_subtitle: "5 niveaux professionnels",
+    rank_bronze_name: "Bronze", rank_bronze_req: "3 membres actifs", rank_bronze_bonus: "Bonus: $50",
+    rank_silver_name: "Silver", rank_silver_req: "10 membres + $3K", rank_silver_bonus: "Bonus: $200",
+    rank_gold_name: "Gold", rank_gold_req: "25 membres + $10K", rank_gold_bonus: "Bonus: $500",
+    rank_platinum_name: "Platinum", rank_platinum_req: "50 membres + $30K", rank_platinum_bonus: "Bonus: $1,500",
+    rank_diamond_name: "Diamond", rank_diamond_req: "100 membres + $100K", rank_diamond_bonus: "Bonus: $5,000",
+    team_calc_title: "Calculatrice d'Équipe",
+    team_calc_desc: "Calculez vos profits attendus",
+    team_calc_members: "Nombre de membres",
+    team_calc_avg: "Investissement moyen ($)",
+    team_calc_days: "Nombre de jours",
+    team_calc_btn: "Calculer les Profits",
+    team_total_vol: "Volume Total",
+    team_leader_profit: "Profit Leader (40%)",
+    team_monthly_profit: "Profit Mensuel Total",
+    team_rank: "Votre Rang Prévu",
+    rank_bronze: "Bronze ", rank_silver: "Silver 🥈", rank_gold: "Gold 🥇",
+    rank_platinum: "Platinum 💠", rank_diamond: "Diamond 💎",
+    exchange_open: "Ouvert", exchange_closed: "Fermé",
+    exchange_open_label: "Ouverture", exchange_close_label: "Fermeture",
+    session_asian: "Asiatique 🌏", session_european: "Européenne 🌍",
+    session_american: "Américaine 🌎", session_crypto_label: "Crypto 🌐"
+  },
+  de: {
+    tagline: "Globale Investmentplattform",
+    nav_home: "Startseite", nav_download: "Download", nav_market: "Markt",
+    nav_exchanges: "Börsen", nav_team: "Team", nav_invest: "Investieren", nav_calc: "Rechner",
+    nav_roadmap: "Fahrplan", nav_licenses: "Lizenzen", nav_location: "Standort", nav_laws: "Gesetze",
+    live_status: "Live • 7.000.000+ Aktive Nutzer",
+    hero_title1: "Die", hero_title2: "Globale Investmentplattform",
+    hero_desc: "Fortschrittliche digitale Investmentplattform mit AI und Blockchain, garantierte tägliche Renditen für 732 Tage.",
+    btn_start: "Jetzt Investieren", btn_learn: "Mehr Erfahren",
+    download_badge: "Offizieller Download-Link",
+    download_title: "MRX Ai App herunterladen",
+    download_subtitle: "Schließen Sie sich über 7 Millionen Investoren an",
+    step1_title: "Name auf Englisch eingeben", step1_desc: "Vollständiger Name auf Englisch",
+    step2_title: "Telefonnummer", step2_desc: "Korrekte Nummer eingeben",
+    step3_title: "Passwort", step3_desc: "Starkes Passwort wählen",
+    download_cta: "Klicken zum Herunterladen",
+    official_link: " Offizieller Registrierungslink",
+    feature1: "100% Kostenlos", feature2: "Sofort aktiv", feature3: "24/7 Support", feature4: "Garantierte Gewinne",
+    stat_users: "Aktive Nutzer", stat_days: "Tage Rendite", stat_daily: "Tägliche Rendite",
+    market_title: "Live-Markt", market_desc: "Echtzeit-Kryptopreise",
+    tech_title: "Blockchain-Technologie", tech_desc: "Fortschrittliche Infrastruktur",
+    blockchain_title: "Dezentrales Blockchain-Netzwerk", blockchain_desc: "Fortschrittliche Technologie.",
+    cashflow_title: "Intelligentes Cashflow-System", cashflow_desc: "AI-System.",
+    network_title: "Globales Netzwerk", network_desc: "Join millions",
+    net_countries: "Länder", net_users: "Investoren", net_volume: "Volumen", net_uptime: "Uptime",
+    invest_title: "Investmentpakete", invest_desc: "Wählen Sie das richtige Paket",
+    tbl_package: "Paket", tbl_invest: "Investition", tbl_daily: "Täglicher Gewinn",
+    tbl_monthly: "Monatlicher Gewinn", tbl_total: "Gesamt (732 Tage)",
+    calc_title: "Gewinnrechner", calc_desc: "Berechnen Sie Ihre Gewinne",
+    calc_amount: "Betrag ($)", calc_days: "Tage", calc_btn: "Berechnen",
+    calc_daily_res: "Täglich", calc_monthly_res: "Monatlich", calc_total_res: "Gesamt",
+    roadmap_title: "Fahrplan 2026-2036", roadmap_desc: "Vision",
+    license_badge: "Globale Lizenzen",
+    license_main_title: "Lizenziert & Reguliert",
+    license_main_subtitle: "Von Globalen Behörden",
+    lic_eu_title: "EU", lic_eu_desc: "ESMA mit MiFID II.",
+    lic_uk_title: "Vereinigtes Königreich", lic_uk_desc: "FCA.",
+    lic_us_title: "USA", lic_us_desc: "SEC & CFTC.",
+    lic_ch_title: "Schweiz", lic_ch_desc: "FINMA.",
+    lic_ae_title: "VAE", lic_ae_desc: "DFSA.",
+    lic_sg_title: "Singapur", lic_sg_desc: "MAS.",
+    lic_hk_title: "Hong Kong", lic_hk_desc: "SFC.",
+    lic_au_title: "Australien", lic_au_desc: "ASIC.",
+    lic_ca_title: "Kanada", lic_ca_desc: "CIRO.",
+    lic_iosco_title: "Internationales Zertifikat", lic_iosco_desc: "IOSCO.",
+    location_title: "Globaler Standort", location_desc: "HQ in London",
+    hq_title: "Hauptsitz", hq_address: "One Canada Square, London E14 5AB", hq_hours: "24/7",
+    global_offices: "Globale Büros",
+    office_sg: "Singapur", office_us: "New York", office_ca: "Toronto", office_ae: "Dubai",
+    office_uk_name: "London", office_uk_role: "Globaler Hauptsitz",
+    office_sg_name: "Singapur", office_sg_role: "Asien-Pazifik Hub",
+    office_us_name: "New York", office_us_role: "Amerika Hub",
+    office_ae_name: "Dubai", office_ae_role: "Naher Osten Hub",
+    laws_title: "Gesetze & Schutz", laws_desc: "Strenges System",
+    laws_company_title: "Strenge Gesetze",
+    law1_title: "Sperrung", law1_desc: "Recht zu sperren.",
+    law2_title: "Schließung", law2_desc: "Sofort.",
+    law3_title: "Betrug", law3_desc: "Beschlagnahme.",
+    law4_title: "Ein Konto", law4_desc: "Nur eins.",
+    security_title: "Schutz",
+    sec1_title: "AES-256", sec1_desc: "Militärisch.",
+    sec2_title: "2FA", sec2_desc: "Extra.",
+    sec3_title: "DDoS", sec3_desc: "Fortschrittlich.",
+    sec4_title: "Cold Storage", sec4_desc: "95% kalt.",
+    footer_desc: "Lizenziert.", footer_links: "Links", footer_legal: "Legal", footer_contact: "Kontakt",
+    footer_privacy: "Datenschutz", footer_rights: "Alle Rechte vorbehalten.", footer_address: "London, UK",
+    exchanges_badge: "Globale Börsen & Sessions",
+    exchanges_main_title: "Alle Globalen Börsen",
+    exchanges_main_subtitle: "An Einem Ort mit Live-Zeiten",
+    sessions_title: "Globale Trading-Sessions",
+    session_asia: "Asiatische Session", session_europe: "Europäische Session",
+    session_america: "Amerikanische Session", session_crypto: "Crypto Session",
+    session_time: "Zeit (UTC)", session_main: "Hauptbörse",
+    session_open: "Offen", session_closed: "Geschlossen", session_247: "24/7 Offen",
+    overlap_title: "Überlappungsperioden",
+    overlap1: "Asiatisch-Europäisch: 07:00-09:00 UTC",
+    overlap2: "Europäisch-Amerikanisch: 13:30-16:00 UTC",
+    overlap3: "Amerikanisch-Asiatisch: 22:00-00:00 UTC",
+    all_exchanges_title: "Alle Globalen Börsen",
+    markets_open: "Börsen Offen", markets_closed: "Börsen Geschlossen",
+    total_markets: "Gesamt Börsen", current_session: "Aktive Session",
+    team_badge: "Team-System & Gewinnverteilung",
+    team_main_title: "Binäres Team-Netzwerk",
+    team_main_subtitle: "Fortschrittliches Gewinnverteilungssystem",
+    team_main_desc: "Professionelles binäres System",
+    explain_1_title: "Binäres System",
+    explain_1_desc: "Jedes Mitglied kann nur zwei Teams aufbauen.",
+    explain_2_title: "Faire Verteilung",
+    explain_2_desc: "Gewinne werden fair verteilt.",
+    explain_3_title: "Automatische Beförderung",
+    explain_3_desc: "5 professionelle Level von Bronze bis Diamond.",
+    revenue_share_title: "Gewinnverteilung",
+    revenue_share_desc: "Transparentes System",
+    share_leader: "Leader (Level 1)", share_left: "Linkes Team", share_right: "Rechtes Team", share_bonus: "Firmenbonus",
+    share_leader_desc: "40% der Gesamtgewinne", share_left_desc: "25% der Gesamtgewinne",
+    share_right_desc: "20% der Gesamtgewinne", share_bonus_desc: "15% zusätzliche Belohnungen",
+    pie_center_1: "Gewinn", pie_center_2: "Verteilung",
+    example_title: "Praktisches Beispiel",
+    example_total: "Gesamtgewinn",
+    example_note: "✓ Alle Gewinne werden täglich automatisch verteilt",
+    tree_title: "Binäres Team-Diagramm",
+    tree_subtitle: "Vollständige visuelle Darstellung",
+    level_1: "Level 1 - Leader", level_2: "Level 2 - Sub-Leader",
+    level_3: "Level 3 - Direkte Mitglieder", level_4: "Level 4 - Erweitertes Team",
+    branch_left: "Linkes Team 🌿", branch_right: "Rechtes Team 🌸",
+    tree_leader_name: "Top Leader", tree_leader_role: "Diamond Leader",
+    left_leader: "Linker Leader", right_leader: "Rechter Leader",
+    gold_leader_role: "Gold Leader", silver_leader_role: "Silver Leader",
+    member_1: "Mitglied 1", member_2: "Mitglied 2", member_3: "Mitglied 3", member_4: "Mitglied 4",
+    legend_leader: "Leader", legend_leader_desc: "40% der Gewinne",
+    legend_left: "Linkes Team", legend_left_desc: "25% der Gewinne",
+    legend_right: "Rechtes Team", legend_right_desc: "20% der Gewinne",
+    legend_bonus: "Firmenbonus", legend_bonus_desc: "15% Anreize",
+    ranks_title: "Rang-System",
+    ranks_subtitle: "5 professionelle Level",
+    rank_bronze_name: "Bronze", rank_bronze_req: "3 aktive Mitglieder", rank_bronze_bonus: "Bonus: $50",
+    rank_silver_name: "Silver", rank_silver_req: "10 Mitglieder + $3K", rank_silver_bonus: "Bonus: $200",
+    rank_gold_name: "Gold", rank_gold_req: "25 Mitglieder + $10K", rank_gold_bonus: "Bonus: $500",
+    rank_platinum_name: "Platinum", rank_platinum_req: "50 Mitglieder + $30K", rank_platinum_bonus: "Bonus: $1,500",
+    rank_diamond_name: "Diamond", rank_diamond_req: "100 Mitglieder + $100K", rank_diamond_bonus: "Bonus: $5,000",
+    team_calc_title: "Team-Gewinnrechner",
+    team_calc_desc: "Berechnen Sie Ihre erwarteten Gewinne",
+    team_calc_members: "Anzahl der Mitglieder",
+    team_calc_avg: "Durchschnittliche Investition ($)",
+    team_calc_days: "Anzahl der Tage",
+    team_calc_btn: "Gewinne Berechnen",
+    team_total_vol: "Gesamtvolumen",
+    team_leader_profit: "Leader-Gewinn (40%)",
+    team_monthly_profit: "Monatlicher Gesamtgewinn",
+    team_rank: "Ihr erwarteter Rang",
+    rank_bronze: "Bronze ", rank_silver: "Silver 🥈", rank_gold: "Gold 🥇",
+    rank_platinum: "Platinum 💠", rank_diamond: "Diamond 💎",
+    exchange_open: "Offen", exchange_closed: "Geschlossen",
+    exchange_open_label: "Öffnung", exchange_close_label: "Schließung",
+    session_asian: "Asiatisch 🌏", session_european: "Europäisch 🌍",
+    session_american: "Amerikanisch 🌎", session_crypto_label: "Crypto 🌐"
+  },
+  ru: {
+    tagline: "Глобальная Инвестиционная Платформа",
+    nav_home: "Главная", nav_download: "Скачать", nav_market: "Рынок",
+    nav_exchanges: "Биржи", nav_team: "Команда", nav_invest: "Инвестировать", nav_calc: "Калькулятор",
+    nav_roadmap: "Дорожная карта", nav_licenses: "Лицензии", nav_location: "Расположение", nav_laws: "Законы",
+    live_status: "Live • 7,000,000+ Активных пользователей",
+    hero_title1: "Глобальная", hero_title2: "Инвестиционная Платформа",
+    hero_desc: "Продвинутая цифровая инвестиционная платформа на базе ИИ и блокчейна с гарантированной ежедневной доходностью в течение 732 дней.",
+    btn_start: "Начать Инвестировать", btn_learn: "Узнать Больше",
+    download_badge: "Официальная ссылка для скачивания",
+    download_title: "Скачайте приложение MRX Ai",
+    download_subtitle: "Присоединяйтесь к более чем 7 миллионам инвесторов",
+    step1_title: "Введите имя на английском", step1_desc: "Полное имя на английском языке",
+    step2_title: "Номер телефона", step2_desc: "Правильный номер",
+    step3_title: "Пароль", step3_desc: "Надежный пароль",
+    download_cta: "Нажмите здесь для скачивания",
+    official_link: "🔗 Официальная ссылка регистрации",
+    feature1: "100% бесплатная регистрация", feature2: "Мгновенная активация", feature3: "Поддержка 24/7", feature4: "Гарантированная ежедневная прибыль",
+    stat_users: "Активных пользователей", stat_days: "Дней доходности", stat_daily: "Ежедневная доходность",
+    market_title: "Рынок в Реальном Времени", market_desc: "Цены криптовалют в реальном времени",
+    tech_title: "Технология Блокчейн", tech_desc: "Продвинутая инфраструктура",
+    blockchain_title: "Децентрализованная Сеть Блокчейн", blockchain_desc: "Передовая технология блокчейн.",
+    cashflow_title: "Умная Система Денежных Потоков", cashflow_desc: "Автоматизированная система на базе ИИ.",
+    network_title: "Глобальная Инвестиционная Сеть", network_desc: "Присоединяйтесь к миллионам",
+    net_countries: "Стран", net_users: "Инвесторов", net_volume: "Объем", net_uptime: "Аптайм",
+    invest_title: "Инвестиционные Пакеты", invest_desc: "Выберите подходящий пакет",
+    tbl_package: "Пакет", tbl_invest: "Инвестиция", tbl_daily: "Ежедневная Прибыль",
+    tbl_monthly: "Ежемесячная Прибыль", tbl_total: "Общая (732 дня)",
+    calc_title: "Калькулятор Прибыли", calc_desc: "Рассчитайте прибыль",
+    calc_amount: "Сумма ($)", calc_days: "Дней", calc_btn: "Рассчитать",
+    calc_daily_res: "Ежедневно", calc_monthly_res: "Ежемесячно", calc_total_res: "Итого",
+    roadmap_title: "Дорожная Карта 2026-2036", roadmap_desc: "Наше видение",
+    license_badge: "Глобальные лицензии",
+    license_main_title: "Лицензировано",
+    license_main_subtitle: "Мировыми органами",
+    lic_eu_title: "ЕС", lic_eu_desc: "ESMA.",
+    lic_uk_title: "Великобритания", lic_uk_desc: "FCA.",
+    lic_us_title: "США", lic_us_desc: "SEC & CFTC.",
+    lic_ch_title: "Швейцария", lic_ch_desc: "FINMA.",
+    lic_ae_title: "ОАЭ", lic_ae_desc: "DFSA.",
+    lic_sg_title: "Сингапур", lic_sg_desc: "MAS.",
+    lic_hk_title: "Гонконг", lic_hk_desc: "SFC.",
+    lic_au_title: "Австралия", lic_au_desc: "ASIC.",
+    lic_ca_title: "Канада", lic_ca_desc: "CIRO.",
+    lic_iosco_title: "Международный сертификат", lic_iosco_desc: "IOSCO.",
+    location_title: "Глобальное Расположение", location_desc: "HQ в Лондоне",
+    hq_title: "Штаб-квартира", hq_address: "One Canada Square, London E14 5AB", hq_hours: "24/7",
+    global_offices: "Глобальные Офисы",
+    office_sg: "Сингапур", office_us: "Нью-Йорк", office_ca: "Торонто", office_ae: "Дубай",
+    office_uk_name: "Лондон", office_uk_role: "Глобальный HQ",
+    office_sg_name: "Сингапур", office_sg_role: "Азия",
+    office_us_name: "Нью-Йорк", office_us_role: "Америка",
+    office_ae_name: "Дубай", office_ae_role: "Ближний Восток",
+    laws_title: "Законы", laws_desc: "Строгая система",
+    laws_company_title: "Строгие законы",
+    law1_title: "Блокировка", law1_desc: "Право блокировать.",
+    law2_title: "Закрытие", law2_desc: "Немедленно.",
+    law3_title: "Мошенничество", law3_desc: "Конфискация.",
+    law4_title: "Один счет", law4_desc: "Только один.",
+    security_title: "Защита",
+    sec1_title: "AES-256", sec1_desc: "Военный.",
+    sec2_title: "2FA", sec2_desc: "Доп.",
+    sec3_title: "DDoS", sec3_desc: "Продвинутый.",
+    sec4_title: "Cold Storage", sec4_desc: "95% холодный.",
+    footer_desc: "Лицензировано.", footer_links: "Ссылки", footer_legal: "Правовая", footer_contact: "Контакты",
+    footer_privacy: "Конфиденциальность", footer_rights: "Все права защищены.", footer_address: "Лондон, Великобритания",
+    exchanges_badge: "Глобальные биржи и сессии",
+    exchanges_main_title: "Все мировые биржи",
+    exchanges_main_subtitle: "В одном месте с живым временем",
+    sessions_title: "Мировые торговые сессии",
+    session_asia: "Азиатская сессия", session_europe: "Европейская сессия",
+    session_america: "Американская сессия", session_crypto: "Крипто сессия",
+    session_time: "Время (UTC)", session_main: "Главная биржа",
+    session_open: "Открыта", session_closed: "Закрыта", session_247: "24/7 Открыта",
+    overlap_title: "Периоды перекрытия",
+    overlap1: "Азиатско-Европейский: 07:00-09:00 UTC",
+    overlap2: "Европейско-Американский: 13:30-16:00 UTC",
+    overlap3: "Американско-Азиатский: 22:00-00:00 UTC",
+    all_exchanges_title: "Все мировые биржи",
+    markets_open: "Биржи открыты", markets_closed: "Биржи закрыты",
+    total_markets: "Всего бирж", current_session: "Активная сессия",
+    team_badge: "Система команды и распределения доходов",
+    team_main_title: "Бинарная сеть команды",
+    team_main_subtitle: "Продвинутая система распределения прибыли",
+    team_main_desc: "Профессиональная бинарная система",
+    explain_1_title: "Бинарная система",
+    explain_1_desc: "Каждый участник может создать только две команды.",
+    explain_2_title: "Справедливое распределение",
+    explain_2_desc: "Прибыль распределяется справедливо.",
+    explain_3_title: "Автоматическое продвижение",
+    explain_3_desc: "5 профессиональных уровней от Bronze до Diamond.",
+    revenue_share_title: "Распределение доходов",
+    revenue_share_desc: "Прозрачная система",
+    share_leader: "Лидер (Уровень 1)", share_left: "Левая команда", share_right: "Правая команда", share_bonus: "Бонус компании",
+    share_leader_desc: "40% от общей прибыли", share_left_desc: "25% от общей прибыли",
+    share_right_desc: "20% от общей прибыли", share_bonus_desc: "15% дополнительные награды",
+    pie_center_1: "Распределение", pie_center_2: "Прибыли",
+    example_title: "Практический пример",
+    example_total: "Общая прибыль",
+    example_note: "✓ Вся прибыль автоматически распределяется ежедневно",
+    tree_title: "Бинарная диаграмма команды",
+    tree_subtitle: "Полное визуальное представление",
+    level_1: "Уровень 1 - Лидер", level_2: "Уровень 2 - Под-лидеры",
+    level_3: "Уровень 3 - Прямые участники", level_4: "Уровень 4 - Расширенная команда",
+    branch_left: "Левая команда 🌿", branch_right: "Правая команда 🌸",
+    tree_leader_name: "Главный Лидер", tree_leader_role: "Diamond Leader",
+    left_leader: "Левый Лидер", right_leader: "Правый Лидер",
+    gold_leader_role: "Gold Leader", silver_leader_role: "Silver Leader",
+    member_1: "Участник 1", member_2: "Участник 2", member_3: "Участник 3", member_4: "Участник 4",
+    legend_leader: "Лидер", legend_leader_desc: "40% прибыли",
+    legend_left: "Левая команда", legend_left_desc: "25% прибыли",
+    legend_right: "Правая команда", legend_right_desc: "20% прибыли",
+    legend_bonus: "Бонус компании", legend_bonus_desc: "15% стимулы",
+    ranks_title: "Система рангов",
+    ranks_subtitle: "5 профессиональных уровней",
+    rank_bronze_name: "Bronze", rank_bronze_req: "3 активных участника", rank_bronze_bonus: "Бонус: $50",
+    rank_silver_name: "Silver", rank_silver_req: "10 участников + $3K", rank_silver_bonus: "Бонус: $200",
+    rank_gold_name: "Gold", rank_gold_req: "25 участников + $10K", rank_gold_bonus: "Бонус: $500",
+    rank_platinum_name: "Platinum", rank_platinum_req: "50 участников + $30K", rank_platinum_bonus: "Бонус: $1,500",
+    rank_diamond_name: "Diamond", rank_diamond_req: "100 участников + $100K", rank_diamond_bonus: "Бонус: $5,000",
+    team_calc_title: "Калькулятор прибыли команды",
+    team_calc_desc: "Рассчитайте ожидаемую прибыль",
+    team_calc_members: "Количество участников",
+    team_calc_avg: "Средняя инвестиция ($)",
+    team_calc_days: "Количество дней",
+    team_calc_btn: "Рассчитать прибыль",
+    team_total_vol: "Общий объем",
+    team_leader_profit: "Прибыль лидера (40%)",
+    team_monthly_profit: "Общая месячная прибыль",
+    team_rank: "Ваш ожидаемый ранг",
+    rank_bronze: "Bronze 🥉", rank_silver: "Silver 🥈", rank_gold: "Gold 🥇",
+    rank_platinum: "Platinum 💠", rank_diamond: "Diamond 💎",
+    exchange_open: "Открыта", exchange_closed: "Закрыта",
+    exchange_open_label: "Открытие", exchange_close_label: "Закрытие",
+    session_asian: "Азиатская 🌏", session_european: "Европейская 🌍",
+    session_american: "Американская 🌎", session_crypto_label: "Крипто 🌐"
+  },
+  ku: {
+    tagline: "پلاتفۆرمی وەبەرهێنانی جیهانی",
+    nav_home: "سەرەتا", nav_download: "داونلۆد", nav_market: "بازاڕ",
+    nav_exchanges: "بۆرسەکان", nav_team: "تیم", nav_invest: "وەبەرهێنان", nav_calc: "ژمێرەر",
+    nav_roadmap: "نەخشەی ڕێگا", nav_licenses: "مۆڵەتەکان", nav_location: "شوێن", nav_laws: "یاساکان",
+    live_status: "ڕاستەوخۆ • 7,000,000+ بەکارهێنەری چالاک",
+    hero_title1: "پلاتفۆرمی", hero_title2: "وەبەرهێنانی جیهانی",
+    hero_desc: "پلاتفۆرمێکی پێشکەوتووی وەبەرهێنانی دیجیتاڵی بە هێزی AI و بلۆکچەین، بە داهاتی ڕۆژانەی دڵنیاکراو بۆ 732 ڕۆژ.",
+    btn_start: "دەستپێبکە بە وەبەرهێنان", btn_learn: "زیاتر بزانە",
+    download_badge: "بەستەری فەرمی داونلۆد",
+    download_title: "ئەپی MRX Ai داونلۆد بکە",
+    download_subtitle: "پەیوەندی بە زیاتر لە 7 ملیۆن وەبەرهێنەرەوە بکە",
+    step1_title: "ناوت بە ئینگلیزی بنووسە", step1_desc: "ناوی تەواو بە ئینگلیزی",
+    step2_title: "ژمارەی مۆبایل", step2_desc: "ژمارەی ڕاست",
+    step3_title: "وشەی نهێنی", step3_desc: "وشەی نهێنی بەهێز",
+    download_cta: "لێرە کلیک بکە بۆ داونلۆد",
+    official_link: "🔗 بەستەری فەرمی تۆمارکردن",
+    feature1: "تۆمارکردنی 100% بەخۆڕایی", feature2: "چالاککردنی یەکسەر", feature3: "پشتگیری 24/7", feature4: "قازانجی ڕۆژانەی دڵنیاکراو",
+    stat_users: "بەکارهێنەری چالاک", stat_days: "ڕۆژی داهات", stat_daily: "داهاتی ڕۆژانە",
+    market_title: "بازاڕی ڕاستەوخۆ", market_desc: "نرخی دراوی دیجیتاڵی",
+    tech_title: "تەکنەلۆژیای بلۆکچەین", tech_desc: "ژێرخانی پێشکەوتوو",
+    blockchain_title: "تۆڕی بلۆکچەینی ناوەندی", blockchain_desc: "تەکنەلۆژیای بلۆکچەینی پێشکەوتوو.",
+    cashflow_title: "سیستەمی زیرەکی流现金流", cashflow_desc: "سیستەمی ئۆتۆماتیکی بە هێزی AI.",
+    network_title: "تۆڕی وەبەرهێنانی جیهانی", network_desc: "پەیوەندی بە ملیۆنان وەبەرهێنەرەوە",
+    net_countries: "وڵات", net_users: "وەبەرهێنەر", net_volume: "قەبارە", net_uptime: "کاتی کارکردن",
+    invest_title: "پاکەجەکانی وەبەرهێنان", invest_desc: "پاکەجی گونجاو هەڵبژێرە",
+    tbl_package: "پاکەج", tbl_invest: "وەبەرهێنان", tbl_daily: "قازانجی ڕۆژانە",
+    tbl_monthly: "قازانجی مانگانە", tbl_total: "کۆی (732 ڕۆژ)",
+    calc_title: "ژمێرەری قازانج", calc_desc: "قازانج حساب بکە",
+    calc_amount: "بڕ ($)", calc_days: "ڕۆژ", calc_btn: "حسابکردن",
+    calc_daily_res: "ڕۆژانە", calc_monthly_res: "مانگانە", calc_total_res: "کۆی گشتی",
+    roadmap_title: "نەخشەی ڕێگا 2026-2036", roadmap_desc: "بینینی ئێمە",
+    license_badge: "مۆڵەتە جیهانییەکان",
+    license_main_title: "مۆڵەتپێدراو",
+    license_main_subtitle: "لە لایەن دەزگا جیهانییەکان",
+    lic_eu_title: "یەکێتی ئەوروپا", lic_eu_desc: "ESMA.",
+    lic_uk_title: "شانشینی یەکگرتوو", lic_uk_desc: "FCA.",
+    lic_us_title: "ویلایەتە یەکگرتووەکان", lic_us_desc: "SEC & CFTC.",
+    lic_ch_title: "سویس", lic_ch_desc: "FINMA.",
+    lic_ae_title: "ئیمارات", lic_ae_desc: "DFSA.",
+    lic_sg_title: "سینگاپور", lic_sg_desc: "MAS.",
+    lic_hk_title: "هۆنگ کۆنگ", lic_hk_desc: "SFC.",
+    lic_au_title: "ئوسترالیا", lic_au_desc: "ASIC.",
+    lic_ca_title: "کەنەدا", lic_ca_desc: "CIRO.",
+    lic_iosco_title: "بڕوانامەی نێودەوڵەتی", lic_iosco_desc: "IOSCO.",
+    location_title: "شوێنی جیهانی کۆمپانیا", location_desc: "سەرۆکایەتی لە لەندەن",
+    hq_title: "سەرۆکایەتی", hq_address: "One Canada Square, London E14 5AB", hq_hours: "24/7",
+    global_offices: "نووسەرەکانی جیهانی",
+    office_sg: "سینگاپور", office_us: "نیویۆرک", office_ca: "تۆرنتۆ", office_ae: "دوبەی",
+    office_uk_name: "لەندەن", office_uk_role: "سەرۆکایەتی جیهانی",
+    office_sg_name: "سینگاپور", office_sg_role: "ناوەندی ئاسیا",
+    office_us_name: "نیویۆرک", office_us_role: "ناوەندی ئەمریکا",
+    office_ae_name: "دوبەی", office_ae_role: "ناوەندی ڕۆژهەڵاتی ناوەڕاست",
+    laws_title: "یاساکانی بازاڕ و پاراستن", laws_desc: "سیستەمی توند",
+    laws_company_title: "یاساکانی توندی کۆمپانیا",
+    law1_title: "قەدەغەکردن", law1_desc: "مافی قەدەغەکردن.",
+    law2_title: "داخستن", law2_desc: "داخستنی یەکسەر.",
+    law3_title: "پێشگیری لە فێڵ", law3_desc: "مصادەرەکردنی قازانج.",
+    law4_title: "یەک هەژمار بۆ هەر کەسێک", law4_desc: "تەنها یەک هەژمار.",
+    security_title: "سیستەمی پاراستن و شفرەکردن",
+    sec1_title: "شفرەکردنی AES-256", sec1_desc: "شفرەکردنی سەربازی.",
+    sec2_title: "دووپاتکردنەوەی دوو هۆکاری (2FA)", sec2_desc: "چینی پاراستنی زیاتر.",
+    sec3_title: "پاراستنی DDoS", sec3_desc: "پاراستنی پێشکەوتوو.",
+    sec4_title: "هەڵگرتنی سارد", sec4_desc: "95% ئۆفلاین.",
+    footer_desc: "پلاتفۆرمی مۆڵەتپێدراو.",
+    footer_links: "بەستەرە خێراکان", footer_legal: "یاسایی", footer_contact: "پەیوەندی",
+    footer_privacy: "تایبەتمەندی", footer_rights: "هەموو مافەکان پارێزراون.",
+    footer_address: "لەندەن، شانشینی یەکگرتوو",
+    exchanges_badge: "بۆرسەکان و دانیشتنە جیهانییەکان",
+    exchanges_main_title: "هەموو بۆرسە جیهانییەکان",
+    exchanges_main_subtitle: "لە یەک شوێندا لەگەڵ کاتەکانی بازرگانی",
+    sessions_title: "دانیشتنە بازرگانییە جیهانییەکان",
+    session_asia: "دانیشتنی ئاسیایی", session_europe: "دانیشتنی ئەوروپی",
+    session_america: "دانیشتنی ئەمریکی", session_crypto: "دانیشتنی کریپتۆ",
+    session_time: "کات (UTC)", session_main: "بۆرسەی سەرەکی",
+    session_open: "کراوەیە", session_closed: "داخراوە", session_247: "24/7 کراوەیە",
+    overlap_title: "ماوەی هاوپۆشی",
+    overlap1: "ئاسیایی-ئەوروپی: 07:00-09:00 UTC",
+    overlap2: "ئەوروپی-ئەمریکی: 13:30-16:00 UTC",
+    overlap3: "ئەمریکی-ئاسیایی: 22:00-00:00 UTC",
+    all_exchanges_title: "هەموو بۆرسە جیهانییەکان",
+    markets_open: "بۆرسە کراوەکان", markets_closed: "بۆرسە داخراوەکان",
+    total_markets: "کۆی بۆرسەکان", current_session: "دانیشتنی چالاک",
+    team_badge: "سیستەمی تیم و دابەشکردنی داهات",
+    team_main_title: "تۆڕی تیمی دووانە",
+    team_main_subtitle: "سیستەمی پێشکەوتووی دابەشکردنی قازانج",
+    team_main_desc: "سیستەمی دووانەی پیشەیی",
+    explain_1_title: "سیستەمی دووانە",
+    explain_1_desc: "هەر ئەندامێک دەتوانێت تەنها دوو تیم دروست بکات.",
+    explain_2_title: "دابەشکردنی دادپەروەرانە",
+    explain_2_desc: "قازانجەکان بە شێوەیەکی دادپەروەرانە دابەش دەکرێن.",
+    explain_3_title: "سیستەمی پێشکەوتنی ئۆتۆماتیکی",
+    explain_3_desc: "5 ئاستی پیشەیی لە Bronze تا Diamond.",
+    revenue_share_title: "دابەشکردنی داهات",
+    revenue_share_desc: "سیستەمی شەفافیەت",
+    share_leader: "سەرکردە (ئاستی 1)", share_left: "تیمی چەپ", share_right: "تیمی ڕاست", share_bonus: "بۆنوسی کۆمپانیا",
+    share_leader_desc: "40% لە کۆی قازانج", share_left_desc: "25% لە کۆی قازانج",
+    share_right_desc: "20% لە کۆی قازانج", share_bonus_desc: "15% پاداشتی زیاتر",
+    pie_center_1: "دابەشکردن", pie_center_2: "قازانج",
+    example_title: "نموونەی پراکتیکی",
+    example_total: "کۆی قازانج",
+    example_note: "✓ هەموو قازانجەکان ڕۆژانە بە ئۆتۆماتیکی دابەش دەکرێن",
+    tree_title: "چارتی تیمی دووانە",
+    tree_subtitle: "نمایشی تەواوی بینایی",
+    level_1: "ئاستی 1 - سەرکردە", level_2: "ئاستی 2 - سەرکردە لاوەکییەکان",
+    level_3: "ئاستی 3 - ئەندامە ڕاستەوخۆکان", level_4: "ئاستی 4 - تیمی فراوانکراو",
+    branch_left: "تیمی چەپ 🌿", branch_right: "تیمی ڕاست 🌸",
+    tree_leader_name: "سەرکردەی باڵا", tree_leader_role: "Diamond Leader",
+    left_leader: "سەرکردەی چەپ", right_leader: "سەرکردەی ڕاست",
+    gold_leader_role: "Gold Leader", silver_leader_role: "Silver Leader",
+    member_1: "ئەندام 1", member_2: "ئەندام 2", member_3: "ئەندام 3", member_4: "ئەندام 4",
+    legend_leader: "سەرکردە", legend_leader_desc: "40% لە قازانج",
+    legend_left: "تیمی چەپ", legend_left_desc: "25% لە قازانج",
+    legend_right: "تیمی ڕاست", legend_right_desc: "20% لە قازانج",
+    legend_bonus: "بۆنوسی کۆمپانیا", legend_bonus_desc: "15% هاندان",
+    ranks_title: "سیستەمی پلەکان",
+    ranks_subtitle: "5 ئاستی پیشەیی",
+    rank_bronze_name: "Bronze", rank_bronze_req: "3 ئەندامی چالاک", rank_bronze_bonus: "بۆنوس: $50",
+    rank_silver_name: "Silver", rank_silver_req: "10 ئەندام + $3K", rank_silver_bonus: "بۆنوس: $200",
+    rank_gold_name: "Gold", rank_gold_req: "25 ئەندام + $10K", rank_gold_bonus: "بۆنوس: $500",
+    rank_platinum_name: "Platinum", rank_platinum_req: "50 ئەندام + $30K", rank_platinum_bonus: "بۆنوس: $1,500",
+    rank_diamond_name: "Diamond", rank_diamond_req: "100 ئەندام + $100K", rank_diamond_bonus: "بۆنوس: $5,000",
+    team_calc_title: "ژمێرەری قازانجی تیم",
+    team_calc_desc: "قازانجی چاوەڕوانکراو حساب بکە",
+    team_calc_members: "ژمارەی ئەندامان",
+    team_calc_avg: "تێکڕای وەبەرهێنان ($)",
+    team_calc_days: "ژمارەی ڕۆژ",
+    team_calc_btn: "حسابکردنی قازانج",
+    team_total_vol: "قەبارەی کۆی",
+    team_leader_profit: "قازانجی سەرکردە (40%)",
+    team_monthly_profit: "قازانجی مانگانەی کۆی",
+    team_rank: "پلەی چاوەڕوانکراوت",
+    rank_bronze: "Bronze 🥉", rank_silver: "Silver 🥈", rank_gold: "Gold 🥇",
+    rank_platinum: "Platinum 💠", rank_diamond: "Diamond 💎",
+    exchange_open: "کراوە", exchange_closed: "داخراو",
+    exchange_open_label: "کردنەوە", exchange_close_label: "داخستن",
+    session_asian: "ئاسیایی 🌏", session_european: "ئەوروپی ",
+    session_american: "ئەمریکی 🌎", session_crypto_label: "کریپتۆ 🌐"
+  },
+  fa: {
+    tagline: "پلتفرم سرمایه‌گذاری جهانی",
+    nav_home: "خانه", nav_download: "دانلود", nav_market: "بازار",
+    nav_exchanges: "بورس‌ها", nav_team: "تیم", nav_invest: "سرمایه‌گذاری", nav_calc: "ماشین حساب",
+    nav_roadmap: "نقشه راه", nav_licenses: "مجوزها", nav_location: "موقعیت", nav_laws: "قوانین",
+    live_status: "زنده • 7,000,000+ کاربر فعال",
+    hero_title1: "پلتفرم", hero_title2: "سرمایه‌گذاری جهانی",
+    hero_desc: "پلتفرم پیشرفته سرمایه‌گذاری دیجیتال با هوش مصنوعی و بلاکچین، با بازده روزانه تضمینی به مدت 732 روز.",
+    btn_start: "شروع سرمایه‌گذاری", btn_learn: "بیشتر بدانید",
+    download_badge: "لینک رسمی دانلود",
+    download_title: "اپلیکیشن MRX Ai را دانلود کنید",
+    download_subtitle: "به بیش از 7 میلیون سرمایه‌گذار بپیوندید",
+    step1_title: "نام خود را به انگلیسی وارد کنید", step1_desc: "نام کامل به انگلیسی",
+    step2_title: "شماره تلفن", step2_desc: "شماره صحیح",
+    step3_title: "رمز عبور", step3_desc: "رمز عبور قوی",
+    download_cta: "برای دانلود اینجا کلیک کنید",
+    official_link: "🔗 لینک رسمی ثبت‌نام",
+    feature1: "ثبت‌نام 100% رایگان", feature2: "فعال‌سازی فوری", feature3: "پشتیبانی 24/7", feature4: "سود روزانه تضمینی",
+    stat_users: "کاربر فعال", stat_days: "روز بازده", stat_daily: "بازده روزانه",
+    market_title: "بازار زنده", market_desc: "قیمت‌های لحظه‌ای",
+    tech_title: "فناوری بلاکچین", tech_desc: "زیرساخت پیشرفته",
+    blockchain_title: "شبکه بلاکچین غیرمتمرکز", blockchain_desc: "فناوری پیشرفته بلاکچین.",
+    cashflow_title: "سیستم هوشمند جریان نقدی", cashflow_desc: "سیستم خودکار مبتنی بر AI.",
+    network_title: "شبکه سرمایه‌گذاری جهانی", network_desc: "به میلیون‌ها سرمایه‌گذار بپیوندید",
+    net_countries: "کشور", net_users: "سرمایه‌گذار", net_volume: "حجم", net_uptime: "زمان فعالیت",
+    invest_title: "بسته‌های سرمایه‌گذاری", invest_desc: "بسته مناسب را انتخاب کنید",
+    tbl_package: "بسته", tbl_invest: "سرمایه‌گذاری", tbl_daily: "سود روزانه",
+    tbl_monthly: "سود ماهانه", tbl_total: "کل (732 روز)",
+    calc_title: "ماشین حساب سود", calc_desc: "سود را محاسبه کنید",
+    calc_amount: "مبلغ ($)", calc_days: "روزها", calc_btn: "محاسبه",
+    calc_daily_res: "روزانه", calc_monthly_res: "ماهانه", calc_total_res: "کل",
+    roadmap_title: "نقشه راه 2026-2036", roadmap_desc: "چشم‌انداز ما",
+    license_badge: "مجوزهای جهانی",
+    license_main_title: "دارای مجوز",
+    license_main_subtitle: "از نهادهای جهانی",
+    lic_eu_title: "اتحادیه اروپا", lic_eu_desc: "ESMA.",
+    lic_uk_title: "بریتانیا", lic_uk_desc: "FCA.",
+    lic_us_title: "آمریکا", lic_us_desc: "SEC & CFTC.",
+    lic_ch_title: "سوئیس", lic_ch_desc: "FINMA.",
+    lic_ae_title: "امارات", lic_ae_desc: "DFSA.",
+    lic_sg_title: "سنگاپور", lic_sg_desc: "MAS.",
+    lic_hk_title: "هنگ کنگ", lic_hk_desc: "SFC.",
+    lic_au_title: "استرالیا", lic_au_desc: "ASIC.",
+    lic_ca_title: "کانادا", lic_ca_desc: "CIRO.",
+    lic_iosco_title: "گواهی بین‌المللی", lic_iosco_desc: "IOSCO.",
+    location_title: "موقعیت جهانی شرکت", location_desc: "دفتر مرکزی در لندن",
+    hq_title: "دفتر مرکزی", hq_address: "One Canada Square, London E14 5AB", hq_hours: "24/7",
+    global_offices: "دفاتر جهانی",
+    office_sg: "سنگاپور", office_us: "نیویورک", office_ca: "تورنتو", office_ae: "دبی",
+    office_uk_name: "لندن", office_uk_role: "دفتر مرکزی جهانی",
+    office_sg_name: "سنگاپور", office_sg_role: "مرکز آسیا",
+    office_us_name: "نیویورک", office_us_role: "مرکز آمریکا",
+    office_ae_name: "دبی", office_ae_role: "مرکز خاورمیانه",
+    laws_title: "قوانین بازار و حفاظت", laws_desc: "سیستم سختگیرانه",
+    laws_company_title: "قوانین سختگیرانه شرکت",
+    law1_title: "مسدود کردن", law1_desc: "حق مسدود کردن.",
+    law2_title: "بستن", law2_desc: "بستن فوری.",
+    law3_title: "جلوگیری از تقلب", law3_desc: "مصادره سود.",
+    law4_title: "یک حساب برای هر شخص", law4_desc: "فقط یک حساب.",
+    security_title: "سیستم حفاظت و رمزنگاری",
+    sec1_title: "رمزنگاری AES-256", sec1_desc: "رمزنگاری نظامی.",
+    sec2_title: "احراز هویت دو مرحله‌ای (2FA)", sec2_desc: "لایه حفاظتی اضافی.",
+    sec3_title: "حفاظت DDoS", sec3_desc: "حفاظت پیشرفته.",
+    sec4_title: "ذخیره‌سازی سرد", sec4_desc: "95% آفلاین.",
+    footer_desc: "پلتفرم دارای مجوز.",
+    footer_links: "لینک‌های سریع", footer_legal: "حقوقی", footer_contact: "تماس",
+    footer_privacy: "حریم خصوصی", footer_rights: "تمامی حقوق محفوظ است.",
+    footer_address: "لندن، بریتانیا",
+    exchanges_badge: "بورس‌ها و جلسات جهانی",
+    exchanges_main_title: "همه بورس‌های جهانی",
+    exchanges_main_subtitle: "در یک مکان با زمان‌های زنده",
+    sessions_title: "جلسات معاملاتی جهانی",
+    session_asia: "جلسه آسیایی", session_europe: "جلسه اروپایی",
+    session_america: "جلسه آمریکایی", session_crypto: "جلسه کریپتو",
+    session_time: "زمان (UTC)", session_main: "بورس اصلی",
+    session_open: "باز", session_closed: "بسته", session_247: "24/7 باز",
+    overlap_title: "دوره‌های همپوشانی",
+    overlap1: "آسیایی-اروپایی: 07:00-09:00 UTC",
+    overlap2: "اروپایی-آمریکایی: 13:30-16:00 UTC",
+    overlap3: "آمریکایی-آسیایی: 22:00-00:00 UTC",
+    all_exchanges_title: "همه بورس‌های جهانی",
+    markets_open: "بورس‌های باز", markets_closed: "بورس‌های بسته",
+    total_markets: "کل بورس‌ها", current_session: "جلسه فعال",
+    team_badge: "سیستم تیم و تقسیم درآمد",
+    team_main_title: "شبکه تیم دوتایی",
+    team_main_subtitle: "سیستم پیشرفته توزیع سود",
+    team_main_desc: "سیستم دوتایی حرفه‌ای",
+    explain_1_title: "سیستم دوتایی",
+    explain_1_desc: "هر عضو می‌تواند فقط دو تیم بسازد.",
+    explain_2_title: "توزیع عادلانه",
+    explain_2_desc: "سودها به طور عادلانه توزیع می‌شوند.",
+    explain_3_title: "سیستم ارتقاء خودکار",
+    explain_3_desc: "5 سطح حرفه‌ای از Bronze تا Diamond.",
+    revenue_share_title: "توزیع درآمد",
+    revenue_share_desc: "سیستم شفاف",
+    share_leader: "رهبر (سطح 1)", share_left: "تیم چپ", share_right: "تیم راست", share_bonus: "پاداش شرکت",
+    share_leader_desc: "40% از کل سود", share_left_desc: "25% از کل سود",
+    share_right_desc: "20% از کل سود", share_bonus_desc: "15% پاداش اضافی",
+    pie_center_1: "توزیع", pie_center_2: "سود",
+    example_title: "مثال عملی",
+    example_total: "کل سود",
+    example_note: "✓ همه سودها به طور خودکار روزانه توزیع می‌شوند",
+    tree_title: "نمودار تیم دوتایی",
+    tree_subtitle: "نمایش بصری کامل",
+    level_1: "سطح 1 - رهبر", level_2: "سطح 2 - رهبران فرعی",
+    level_3: "سطح 3 - اعضای مستقیم", level_4: "سطح 4 - تیم گسترده",
+    branch_left: "تیم چپ 🌿", branch_right: "تیم راست 🌸",
+    tree_leader_name: "رهبر برتر", tree_leader_role: "Diamond Leader",
+    left_leader: "رهبر چپ", right_leader: "رهبر راست",
+    gold_leader_role: "Gold Leader", silver_leader_role: "Silver Leader",
+    member_1: "عضو 1", member_2: "عضو 2", member_3: "عضو 3", member_4: "عضو 4",
+    legend_leader: "رهبر", legend_leader_desc: "40% سود",
+    legend_left: "تیم چپ", legend_left_desc: "25% سود",
+    legend_right: "تیم راست", legend_right_desc: "20% سود",
+    legend_bonus: "پاداش شرکت", legend_bonus_desc: "15% مشوق‌ها",
+    ranks_title: "سیستم رتبه‌ها",
+    ranks_subtitle: "5 سطح حرفه‌ای",
+    rank_bronze_name: "Bronze", rank_bronze_req: "3 عضو فعال", rank_bronze_bonus: "پاداش: $50",
+    rank_silver_name: "Silver", rank_silver_req: "10 عضو + $3K", rank_silver_bonus: "پاداش: $200",
+    rank_gold_name: "Gold", rank_gold_req: "25 عضو + $10K", rank_gold_bonus: "پاداش: $500",
+    rank_platinum_name: "Platinum", rank_platinum_req: "50 عضو + $30K", rank_platinum_bonus: "پاداش: $1,500",
+    rank_diamond_name: "Diamond", rank_diamond_req: "100 عضو + $100K", rank_diamond_bonus: "پاداش: $5,000",
+    team_calc_title: "ماشین حساب سود تیم",
+    team_calc_desc: "سود مورد انتظار را محاسبه کنید",
+    team_calc_members: "تعداد اعضا",
+    team_calc_avg: "میانگین سرمایه‌گذاری ($)",
+    team_calc_days: "تعداد روزها",
+    team_calc_btn: "محاسبه سود",
+    team_total_vol: "حجم کل",
+    team_leader_profit: "سود رهبر (40%)",
+    team_monthly_profit: "سود ماهانه کل",
+    team_rank: "رتبه مورد انتظار شما",
+    rank_bronze: "Bronze 🥉", rank_silver: "Silver ", rank_gold: "Gold 🥇",
+    rank_platinum: "Platinum 💠", rank_diamond: "Diamond 💎",
+    exchange_open: "باز", exchange_closed: "بسته",
+    exchange_open_label: "باز شدن", exchange_close_label: "بسته شدن",
+    session_asian: "آسیایی ", session_european: "اروپایی ",
+    session_american: "آمریکایی 🌎", session_crypto_label: "کریپتو 🌐"
+  }
+};
+
+const langMeta = {
+  ar: { flag: 'sa', name: 'العربية', dir: 'rtl' },
+  en: { flag: 'gb', name: 'English', dir: 'ltr' },
+  fr: { flag: 'fr', name: 'Français', dir: 'ltr' },
+  de: { flag: 'de', name: 'Deutsch', dir: 'ltr' },
+  ru: { flag: 'ru', name: 'Русский', dir: 'ltr' },
+  ku: { flag: 'iq', name: 'کوردی', dir: 'rtl' },
+  fa: { flag: 'ir', name: 'فارسی', dir: 'rtl' }
+};
+
+const packages = [
+  { invest: 300, daily: 18 }, { invest: 600, daily: 36 }, { invest: 900, daily: 54 },
+  { invest: 1200, daily: 72 }, { invest: 1500, daily: 90 }, { invest: 1800, daily: 108 },
+  { invest: 2100, daily: 126 }, { invest: 2400, daily: 144 }, { invest: 2700, daily: 162 },
+  { invest: 3000, daily: 180 }, { invest: 3300, daily: 198 }, { invest: 3600, daily: 216 },
+  { invest: 3900, daily: 234 }, { invest: 5000, daily: 300 }, { invest: 7000, daily: 420 },
+  { invest: 9600, daily: 576 }, { invest: 20000, daily: 1200 }
+];
+const roadmapData = [
+  { year: "2026", title_ar: "الإطلاق", title_en: "Launch", desc_ar: "إطلاق المنصة", desc_en: "Platform launch" },
+  { year: "2027", title_ar: "التوسع", title_en: "Expansion", desc_ar: "التوسع الإقليمي", desc_en: "Regional expansion" },
+  { year: "2028", title_ar: "الذكاء الاصطناعي", title_en: "Advanced AI", desc_ar: "نظام AI متطور", desc_en: "Advanced AI" },
+  { year: "2030", title_ar: "الريادة", title_en: "Leadership", desc_ar: "الريادة العالمية", desc_en: "Global leadership" },
+  { year: "2036", title_ar: "الرؤية", title_en: "Vision", desc_ar: "100 مليون مستخدم", desc_en: "100M users" }
+];
+const exchanges = [
+  { name: "NYSE", country: "USA", flagCode: "us", open: "13:30", close: "20:00", utcOffset: -5 },
+  { name: "NASDAQ", country: "USA", flagCode: "us", open: "13:30", close: "20:00", utcOffset: -5 },
+  { name: "LSE", country: "UK", flagCode: "gb", open: "08:00", close: "16:30", utcOffset: 0 },
+  { name: "TSE (Tokyo)", country: "Japan", flagCode: "jp", open: "00:00", close: "06:00", utcOffset: 9 },
+  { name: "SSE (Shanghai)", country: "China", flagCode: "cn", open: "01:30", close: "07:00", utcOffset: 8 },
+  { name: "HKEX", country: "Hong Kong", flagCode: "hk", open: "01:30", close: "08:00", utcOffset: 8 },
+  { name: "Frankfurt (XETRA)", country: "Germany", flagCode: "de", open: "07:00", close: "15:30", utcOffset: 1 },
+  { name: "Euronext Paris", country: "France", flagCode: "fr", open: "07:00", close: "15:30", utcOffset: 1 },
+  { name: "TSX", country: "Canada", flagCode: "ca", open: "13:30", close: "20:00", utcOffset: -5 },
+  { name: "ASX", country: "Australia", flagCode: "au", open: "23:00", close: "06:00", utcOffset: 10 },
+  { name: "SGX", country: "Singapore", flagCode: "sg", open: "01:00", close: "09:00", utcOffset: 8 },
+  { name: "KRX", country: "South Korea", flagCode: "kr", open: "00:30", close: "06:30", utcOffset: 9 },
+  { name: "BSE/NSE", country: "India", flagCode: "in", open: "03:45", close: "10:00", utcOffset: 5.5 },
+  { name: "Tadawul", country: "Saudi Arabia", flagCode: "sa", open: "07:00", close: "13:00", utcOffset: 3 },
+  { name: "ADX/DFM", country: "UAE", flagCode: "ae", open: "06:00", close: "12:00", utcOffset: 4 },
+  { name: "EGX", country: "Egypt", flagCode: "eg", open: "08:00", close: "13:30", utcOffset: 2 },
+  { name: "JSE", country: "South Africa", flagCode: "za", open: "07:00", close: "15:00", utcOffset: 2 },
+  { name: "B3", country: "Brazil", flagCode: "br", open: "14:00", close: "21:00", utcOffset: -3 },
+  { name: "MOEX", country: "Russia", flagCode: "ru", open: "07:00", close: "15:45", utcOffset: 3 },
+  { name: "SIX Swiss", country: "Switzerland", flagCode: "ch", open: "07:00", close: "15:30", utcOffset: 1 }
+];
+
+let currentLang = 'ar';
+let mapInstance = null;
+
+function setLanguage(lang) {
+  if (!translations[lang]) return;
+  currentLang = lang;
+  const meta = langMeta[lang];
+  
+  document.documentElement.lang = lang;
+  document.documentElement.dir = meta.dir;
+  
+  try { localStorage.setItem('mrx_lang', lang); } catch(e) {}
+  
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (translations[lang][key] !== undefined) {
+      el.textContent = translations[lang][key];
+    }
+  });
+  
+  const svgText1 = document.getElementById('svgText1');
+  const svgText2 = document.getElementById('svgText2');
+  if (svgText1 && translations[lang].pie_center_1) svgText1.textContent = translations[lang].pie_center_1;
+  if (svgText2 && translations[lang].pie_center_2) svgText2.textContent = translations[lang].pie_center_2;
+  
+  document.getElementById('currentLangFlag').src = `https://flagcdn.com/w80/${meta.flag}.png`;
+  document.getElementById('currentLangFlag').alt = meta.flag.toUpperCase();
+  document.getElementById('currentLangName').textContent = meta.name;
+  
+  document.querySelectorAll('.lang-option').forEach(opt => {
+    opt.classList.toggle('active', opt.dataset.lang === lang);
+  });
+  
+  renderInvestTable();
+  renderRoadmap();
+  renderExchanges();
+  
+  document.getElementById('langDropdown').classList.remove('show');
+}
+
+function renderInvestTable() {
+  document.getElementById('investTable').innerHTML = packages.map((p, i) => {
+    const monthly = p.daily * 30, total = p.daily * 732;
+    return `<tr class="table-row border-b border-main"><td class="p-4 font-bold">${i+1}</td><td class="p-4 font-bold gradient-text">$${p.invest.toLocaleString()}</td><td class="p-4 text-green-500 font-semibold">$${p.daily.toLocaleString()}</td><td class="p-4 font-semibold">$${monthly.toLocaleString()}</td><td class="p-4 font-bold accent">$${total.toLocaleString()}</td></tr>`;
+  }).join('');
+}
+
+function renderRoadmap() {
+  document.getElementById('roadmapContainer').innerHTML = roadmapData.map(r => {
+    const isRTL = ['ar', 'ku', 'fa'].includes(currentLang);
+    const title = isRTL ? r.title_ar : r.title_en;
+    const desc = isRTL ? r.desc_ar : r.desc_en;
+    return `<div class="timeline-item stat-card p-6 fade-in"><div class="flex items-start gap-4"><div class="text-3xl font-bold gradient-text min-w-[80px]">${r.year}</div><div class="flex-1"><h3 class="text-xl font-bold mb-2">${title}</h3><p class="text-sub">${desc}</p></div></div></div>`;
+  }).join('');
+}
+
+function calculateProfit() {
+  const amount = parseFloat(document.getElementById('calcAmount').value) || 0;
+  const days = parseInt(document.getElementById('calcDays').value) || 0;
+  const daily = amount * 0.06, monthly = daily * 30, total = daily * days;
+  document.getElementById('resDaily').textContent = '$' + daily.toFixed(2);
+  document.getElementById('resMonthly').textContent = '$' + monthly.toFixed(2);
+  document.getElementById('resTotal').textContent = '$' + total.toFixed(2);
+  document.getElementById('calcResult').classList.remove('hidden');
+}
+
+function calculateTeamProfit() {
+  const members = parseInt(document.getElementById('teamMembers').value) || 0;
+  const avg = parseFloat(document.getElementById('teamAvgInvest').value) || 0;
+  const days = parseInt(document.getElementById('teamDays').value) || 0;
+  const totalVolume = members * avg;
+  const dailyProfit = totalVolume * 0.06;
+  const monthlyProfit = dailyProfit * days;
+  const leaderProfit = monthlyProfit * 0.40;
+  const t = translations[currentLang];
+  let rank = t.rank_bronze;
+  if (members >= 100) rank = t.rank_diamond;
+  else if (members >= 50) rank = t.rank_platinum;
+  else if (members >= 25) rank = t.rank_gold;
+  else if (members >= 10) rank = t.rank_silver;
+  document.getElementById('teamTotalVol').textContent = '$' + totalVolume.toLocaleString();
+  document.getElementById('teamLeaderProfit').textContent = '$' + leaderProfit.toFixed(2);
+  document.getElementById('teamMonthlyProfit').textContent = '$' + monthlyProfit.toFixed(2);
+  document.getElementById('teamRank').textContent = rank;
+  document.getElementById('teamCalcResult').classList.remove('hidden');
+}
+
+function drawCandles(id, base, vol) {
+  const canvas = document.getElementById(id);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  const n = 30, cw = w/n - 4;
+  let price = base;
+  const candles = [];
+  for (let i = 0; i < n; i++) {
+    const o = price, ch = (Math.random()-0.45)*vol, c = o+ch;
+    const hi = Math.max(o,c)+Math.random()*vol*0.5, lo = Math.min(o,c)-Math.random()*vol*0.5;
+    candles.push({o,c,hi,lo}); price = c;
+  }
+  const all = candles.flatMap(c => [c.hi, c.lo]);
+  const mn = Math.min(...all), mx = Math.max(...all), rng = mx-mn||1;
+  const toY = p => h - ((p-mn)/rng)*(h-20) - 10;
+  ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--border');
+  ctx.lineWidth = 0.5;
+  for (let i = 0; i < 5; i++) { const y = (h/5)*i; ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
+  candles.forEach((c, i) => {
+    const x = i*(w/n)+2, up = c.c>=c.o, col = up?'#10b981':'#ef4444';
+    ctx.strokeStyle = col; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x+cw/2, toY(c.hi)); ctx.lineTo(x+cw/2, toY(c.lo)); ctx.stroke();
+    ctx.fillStyle = col;
+    const bt = toY(Math.max(c.o,c.c)), bb = toY(Math.min(c.o,c.c));
+    ctx.fillRect(x, bt, cw, Math.max(bb-bt, 1));
+  });
+}
+
+function animateCandles() {
+  drawCandles('candleBTC', 67000, 800);
+  drawCandles('candleETH', 3500, 100);
+  drawCandles('candleMRX', 1.2, 0.15);
+}
+
+function updatePrices() {
+  document.getElementById('btcPrice').textContent = '$' + (67000+(Math.random()-0.5)*1000).toFixed(2);
+  document.getElementById('ethPrice').textContent = '$' + (3500+(Math.random()-0.5)*100).toFixed(2);
+  document.getElementById('mrxPrice').textContent = '$' + (1.2+(Math.random()-0.5)*0.1).toFixed(4);
+}
+
+function renderExchanges() {
+  const grid = document.getElementById('exchangesGrid');
+  if (!grid) return;
+  const now = new Date();
+  const utcHour = now.getUTCHours() + now.getUTCMinutes()/60;
+  let openCount = 0, closedCount = 0;
+  const t = translations[currentLang];
+  grid.innerHTML = exchanges.map(ex => {
+    const isOpen = checkExchangeOpen(ex.open, ex.close, ex.utcOffset);
+    if (isOpen) openCount++; else closedCount++;
+    const statusText = isOpen ? t.exchange_open : t.exchange_closed;
+    const openLabel = t.exchange_open_label;
+    const closeLabel = t.exchange_close_label;
+    return `
+      <div class="exchange-card ${isOpen ? 'open' : 'closed'}">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-3">
+            <div class="exchange-flag">
+              <img src="https://flagcdn.com/w80/${ex.flagCode}.png" alt="${ex.country}">
+            </div>
+            <div><div class="font-bold text-white">${ex.name}</div><div class="text-xs text-sub">${ex.country}</div></div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full ${isOpen ? 'bg-green-500 pulse-dot' : 'bg-red-500'}"></span>
+            <span class="text-xs font-bold ${isOpen ? 'text-green-400' : 'text-red-400'}">${statusText}</span>
+          </div>
+        </div>
+        <div class="space-y-2 text-sm">
+          <div class="flex justify-between"><span class="text-sub">${openLabel}</span><span class="font-bold text-white">${ex.open} UTC</span></div>
+          <div class="flex justify-between"><span class="text-sub">${closeLabel}</span><span class="font-bold text-white">${ex.close} UTC</span></div>
+          <div class="flex justify-between"><span class="text-sub">UTC${ex.utcOffset >= 0 ? '+' : ''}${ex.utcOffset}</span><span class="font-bold ${isOpen ? 'text-green-400' : 'text-red-400'}">${isOpen ? '●' : '○'}</span></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('openMarkets').textContent = openCount;
+  document.getElementById('closedMarkets').textContent = closedCount;
+  document.getElementById('totalMarkets').textContent = exchanges.length;
+  const hour = utcHour;
+  let session = '';
+  if (hour >= 0 && hour < 9) session = t.session_asian;
+  else if (hour >= 7 && hour < 16) session = t.session_european;
+  else if (hour >= 13.5 && hour < 22) session = t.session_american;
+  else session = t.session_crypto_label;
+  document.getElementById('activeSession').textContent = session;
+}
+
+function checkExchangeOpen(openStr, closeStr, offset) {
+  const now = new Date();
+  const utcH = now.getUTCHours() + now.getUTCMinutes()/60;
+  const localH = utcH + offset;
+  const adjustedLocalH = ((localH % 24) + 24) % 24;
+  const [oh, om] = openStr.split(':').map(Number);
+  const [ch, cm] = closeStr.split(':').map(Number);
+  const openMin = oh + om/60;
+  const closeMin = ch + cm/60;
+  if (closeMin > openMin) {
+    return adjustedLocalH >= openMin && adjustedLocalH < closeMin;
+  } else {
+    return adjustedLocalH >= openMin || adjustedLocalH < closeMin;
+  }
+}
+
+function initMap() {
+  if (mapInstance) return;
+  mapInstance = L.map('map', { center: [51.5054, -0.0235], zoom: 13, zoomControl: true, scrollWheelZoom: true });
+  const dark = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { attribution: '© CARTO', maxZoom: 19 });
+  const light = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OSM', maxZoom: 19 });
+  (document.body.classList.contains('light') ? light : dark).addTo(mapInstance);
+  const icon = L.divIcon({ html: '<div style="background: linear-gradient(135deg, #6366f1, #8b5cf6); width: 40px; height: 40px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(99,102,241,0.6); border: 3px solid white;"><span style="transform: rotate(45deg); font-size: 20px;"></span></div>', className: 'custom-marker', iconSize: [40,40], iconAnchor: [20,40], popupAnchor: [0,-40] });
+  L.marker([51.5054, -0.0235], { icon }).addTo(mapInstance).bindPopup('<div style="min-width: 200px; padding: 8px;"><h3 style="font-weight: bold; margin-bottom: 8px; color: #6366f1;">🏢 MRX Ai Global Ltd.</h3><p style="margin: 4px 0; font-size: 13px;">📍 One Canada Square<br>Canary Wharf, London E14 5AB</p><p style="margin: 4px 0; font-size: 13px;">🇬🇧 United Kingdom</p><p style="margin: 4px 0; font-size: 13px;">✉️ hq@mrx-ai.com</p><hr style="margin: 8px 0; border-color: #333;"><p style="font-size: 11px; color: #888;">FCA Regulated</p></div>').openPopup();
+  [{c:[1.2833,103.8607],n:"🇸🇬 Singapore",a:"Marina Bay"},{c:[40.7069,-74.0089],n:"🇺🇸 New York",a:"Wall Street"},{c:[43.6511,-79.3817],n:"🇨🇦 Toronto",a:"Bay Street"},{c:[25.2138,55.2744],n:"🇦🇪 Dubai",a:"DIFC"}].forEach(o => {
+    const ic = L.divIcon({ html: '<div style="background: linear-gradient(135deg, #10b981, #059669); width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 15px rgba(16,185,129,0.5); border: 2px solid white; font-size: 14px;"></div>', className: 'small-marker', iconSize: [28,28], iconAnchor: [14,14] });
+    L.marker(o.c, { icon: ic }).addTo(mapInstance).bindPopup(`<div style="padding: 8px;"><b>${o.n}</b><br><small>${o.a}</small></div>`);
+  });
+  mapInstance._dark = dark; mapInstance._light = light;
+}
+
+function updateMapTheme() {
+  if (!mapInstance) return;
+  const isLight = document.body.classList.contains('light');
+  mapInstance.removeLayer(mapInstance._dark); mapInstance.removeLayer(mapInstance._light);
+  (isLight ? mapInstance._light : mapInstance._dark).addTo(mapInstance);
+}
+
+document.getElementById('langSwitcherBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  document.getElementById('langDropdown').classList.toggle('show');
+});
+
+document.querySelectorAll('.lang-option').forEach(opt => {
+  opt.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setLanguage(opt.dataset.lang);
+  });
+});
+
+document.addEventListener('click', (e) => {
+  const dropdown = document.getElementById('langDropdown');
+  if (!e.target.closest('.lang-relative')) {
+    dropdown.classList.remove('show');
+  }
+});
+
+document.getElementById('themeToggle').addEventListener('click', () => {
+  document.body.classList.toggle('light');
+  document.getElementById('themeIcon').textContent = document.body.classList.contains('light') ? '☀️' : '🌙';
+  setTimeout(() => { animateCandles(); updateMapTheme(); renderExchanges(); }, 100);
+});
+
+try {
+  const savedLang = localStorage.getItem('mrx_lang');
+  if (savedLang && translations[savedLang]) {
+    currentLang = savedLang;
+  }
+} catch(e) {}
+
+setLanguage(currentLang);
+animateCandles();
+renderExchanges();
+setInterval(animateCandles, 3000);
+setInterval(updatePrices, 2000);
+setInterval(renderExchanges, 60000);
+
+const mapObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { setTimeout(initMap, 300); mapObs.disconnect(); } });
+}, { threshold: 0.1 });
+mapObs.observe(document.getElementById('location'));
+
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const t = document.querySelector(a.getAttribute('href'));
+    if (t) t.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+</script>
+</body>
+</html>
